@@ -73,6 +73,9 @@ interface MessageListProps {
 
 const VIEWPORT_SX = {
   width: "100%",
+  // Contain absolutely positioned descendants, such as visually hidden live
+  // regions, so they scroll and clip with the conversation, not the document.
+  position: "relative",
   overflowY: "auto",
   overscrollBehavior: "none",
   scrollbarWidth: "thin",
