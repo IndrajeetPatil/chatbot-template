@@ -106,11 +106,11 @@ commitlint: ## Lint commit message file with commitlint
 
 markdown-lint: ## Lint Markdown files with rumdl
 	@echo "$(COLOR_BLUE_BG)Running markdown linting with rumdl...$(COLOR_RESET)"
-	uv tool run --from rumdl==0.3.5 rumdl check .
+	uv tool run --from rumdl==0.3.10 rumdl check .
 
 markdown-format: ## Format Markdown files with rumdl
 	@echo "$(COLOR_BLUE_BG)Formatting Markdown with rumdl...$(COLOR_RESET)"
-	uv tool run --from rumdl==0.3.5 rumdl fmt .
+	uv tool run --from rumdl==0.3.10 rumdl fmt .
 
 spell-check: ## Check spelling with typos
 	@echo "$(COLOR_BLUE_BG)Checking spelling with typos...$(COLOR_RESET)"
