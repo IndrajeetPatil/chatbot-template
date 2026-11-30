@@ -70,7 +70,6 @@ export default defineConfig({
           "vp test --coverage",
           "vp pm audit -- --audit-level=moderate",
           "vp run fallow",
-          "vp run css-quality",
           "vp run type-coverage",
           "vp run accessibility-audit",
         ],

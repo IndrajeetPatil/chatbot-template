@@ -6,14 +6,6 @@
   src: url("./fonts/geist-vf.woff2") format("woff2");
 }
 
-@font-face {
-  font-family: "Geist Mono";
-  font-display: swap;
-  font-style: normal;
-  font-weight: 100 900;
-  src: url("./fonts/geist-mono-vf.woff2") format("woff2");
-}
-
 :root {
   font-family:
     "Geist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",

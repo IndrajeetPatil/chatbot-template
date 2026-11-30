@@ -1,0 +1,167 @@
+# Every rule from @projectwallace/stylelint-plugin's `recommended` preset runs
+# as an error: each threshold below replaces the preset's warning-level entry.
+# Thresholds sit at the values the stylesheets measure today, so any regression
+# fails. Tighten a threshold when a change improves it; never loosen one to get
+# green.
+#
+# The sources are linted rather than the built bundle: `vp run qa` does not
+# build before linting, and the bundle would also measure KaTeX's stylesheet
+# and hashed chunk names. Each file ships as its own chunk (`styles.css` with
+# the app shell, `markdown.css` with the lazy markdown renderer), so each is
+# measured on its own.
+extends:
+  - "@projectwallace/stylelint-plugin/configs/recommended"
+
+rules:
+  # The base values are the strictest each rule accepts, so a stylesheet
+  # without an override below must meet them. Some rules reject 0 (the
+  # `max-average-*` rules, `max-lines-of-code`, `max-file-size`, and most
+  # `max-unique-*` rules), and `max-selector-complexity` ignores values up to
+  # 1, so those floors are the smallest effective values.
+  "projectwallace/max-rules": 0
+  "projectwallace/max-atrules": 0
+  "projectwallace/max-selectors": 0
+  "projectwallace/max-declarations": 0
+  "projectwallace/max-lines-of-code": 1
+  max-nesting-depth: 0
+  "projectwallace/max-selector-complexity": 2
+  selector-max-specificity: "0,0,0"
+  "projectwallace/max-file-size": 1
+  "projectwallace/max-embedded-content-size": 1
+  "projectwallace/max-comment-size": 0
+  "projectwallace/max-comments": 0
+  "projectwallace/max-average-selectors-per-rule": 1
+  "projectwallace/max-average-declarations-per-rule": 1
+  "projectwallace/max-average-selector-complexity": 1
+  "projectwallace/max-important-ratio": 0
+  "projectwallace/max-unique-box-shadows": 1
+  "projectwallace/max-unique-text-shadows": 1
+  "projectwallace/max-unique-color-formats": 1
+  "projectwallace/max-unique-colors": 1
+  "projectwallace/max-unique-animation-functions": 1
+  "projectwallace/max-unique-durations": 1
+  "projectwallace/max-unique-font-families": 0
+  "projectwallace/max-unique-font-sizes": 0
+  "projectwallace/max-unique-line-heights": 0
+  "projectwallace/max-unique-z-indexes": 0
+  "projectwallace/max-unique-media-queries": 0
+  "projectwallace/max-unique-keyframes": 0
+  "projectwallace/max-unique-gradients": 1
+  "projectwallace/max-unique-border-radiuses": 1
+  "projectwallace/max-unique-custom-properties": 0
+  "projectwallace/max-unique-supports-queries": 0
+  "projectwallace/max-unique-units": 1
+  "projectwallace/max-unique-layers": 0
+  "projectwallace/min-selector-uniqueness-ratio": 1
+  "projectwallace/min-declaration-uniqueness-ratio": 1
+  "projectwallace/max-average-selector-specificity":
+    - 0
+    - 0
+    - 0
+  "projectwallace/max-selectors-per-rule": 1
+  "projectwallace/max-declarations-per-rule": 1
+  "projectwallace/max-spacing-resets": 0
+  # Single-value shorthands such as `margin: 0` are unambiguous; shorthands
+  # that set several longhands at once are not allowed.
+  "projectwallace/no-property-shorthand":
+    - true
+    - ignore:
+        - single-value
+
+# Observed values per stylesheet. The average-per-rule and complexity rules
+# accept whole numbers only, so they round up. Specificity averages compare
+# lexicographically, so they are exact. Uniqueness ratios round down at the
+# third decimal, and `max-important-ratio` rounds up.
+overrides:
+  - files:
+      - app/markdown.css
+    rules:
+      "projectwallace/max-rules": 25
+      "projectwallace/max-atrules": 1
+      "projectwallace/max-selectors": 49
+      "projectwallace/max-declarations": 51
+      "projectwallace/max-lines-of-code": 101
+      "projectwallace/max-selector-complexity": 6
+      "projectwallace/max-file-size": 2753
+      "projectwallace/max-embedded-content-size": 1
+      "projectwallace/max-comment-size": 195
+      "projectwallace/max-comments": 2
+      "projectwallace/max-average-selectors-per-rule": 2
+      "projectwallace/max-average-declarations-per-rule": 2
+      "projectwallace/max-average-selector-complexity": 2
+      "projectwallace/max-average-selector-specificity":
+        - 0
+        - 1.163265306122449
+        - 0.20408163265306123
+      "projectwallace/max-important-ratio": 0
+      "projectwallace/max-unique-box-shadows": 1
+      "projectwallace/max-unique-text-shadows": 1
+      "projectwallace/max-unique-color-formats": 1
+      "projectwallace/max-unique-colors": 31
+      "projectwallace/max-unique-animation-functions": 1
+      "projectwallace/max-unique-durations": 1
+      "projectwallace/max-unique-font-families": 1
+      "projectwallace/max-unique-font-sizes": 1
+      "projectwallace/max-unique-line-heights": 0
+      "projectwallace/max-unique-z-indexes": 0
+      "projectwallace/max-unique-media-queries": 0
+      "projectwallace/max-unique-keyframes": 0
+      "projectwallace/max-unique-gradients": 1
+      "projectwallace/max-unique-border-radiuses": 2
+      "projectwallace/max-unique-custom-properties": 0
+      "projectwallace/max-unique-supports-queries": 0
+      "projectwallace/max-unique-units": 2
+      "projectwallace/max-unique-layers": 0
+      "projectwallace/max-selectors-per-rule": 10
+      "projectwallace/max-declarations-per-rule": 9
+      "projectwallace/max-spacing-resets": 2
+      "projectwallace/min-selector-uniqueness-ratio": 0.959
+      "projectwallace/min-declaration-uniqueness-ratio": 0.882
+      selector-max-specificity: "0,3,0"
+  - files:
+      - app/styles.css
+    rules:
+      "projectwallace/max-rules": 6
+      "projectwallace/max-atrules": 2
+      "projectwallace/max-selectors": 9
+      "projectwallace/max-declarations": 22
+      "projectwallace/max-lines-of-code": 33
+      "projectwallace/max-selector-complexity": 2
+      "projectwallace/max-file-size": 1443
+      "projectwallace/max-embedded-content-size": 1
+      "projectwallace/max-comment-size": 525
+      "projectwallace/max-comments": 5
+      "projectwallace/max-average-selectors-per-rule": 2
+      "projectwallace/max-average-declarations-per-rule": 3
+      "projectwallace/max-average-selector-complexity": 2
+      "projectwallace/max-average-selector-specificity":
+        - 0.1111111111111111
+        - 0.1111111111111111
+        - 0.6666666666666666
+      # `!important` is required: the reduced-motion rule must beat inline
+      # component transitions and animations.
+      "projectwallace/max-important-ratio": 0.182
+      "projectwallace/max-unique-box-shadows": 1
+      "projectwallace/max-unique-text-shadows": 1
+      "projectwallace/max-unique-color-formats": 1
+      "projectwallace/max-unique-colors": 1
+      "projectwallace/max-unique-animation-functions": 1
+      "projectwallace/max-unique-durations": 1
+      "projectwallace/max-unique-font-families": 1
+      "projectwallace/max-unique-font-sizes": 0
+      "projectwallace/max-unique-line-heights": 0
+      "projectwallace/max-unique-z-indexes": 0
+      "projectwallace/max-unique-media-queries": 1
+      "projectwallace/max-unique-keyframes": 0
+      "projectwallace/max-unique-gradients": 1
+      "projectwallace/max-unique-border-radiuses": 1
+      "projectwallace/max-unique-custom-properties": 0
+      "projectwallace/max-unique-supports-queries": 0
+      "projectwallace/max-unique-units": 4
+      "projectwallace/max-unique-layers": 0
+      "projectwallace/max-selectors-per-rule": 3
+      "projectwallace/max-declarations-per-rule": 5
+      "projectwallace/max-spacing-resets": 1
+      "projectwallace/min-selector-uniqueness-ratio": 0.888
+      "projectwallace/min-declaration-uniqueness-ratio": 0.954
+      selector-max-specificity: "1,0,0"

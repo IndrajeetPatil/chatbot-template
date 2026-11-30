@@ -78,7 +78,7 @@ and [security](docs/security.md) before deployment.
 
 `make qa`, prek hooks, and GitHub Actions check code and architectural quality.
 Fallow rejects dependency cycles, dead code, duplication, and complexity
-violations. Tests, coverage floors, type coverage, CSS quality, accessibility,
+violations. Tests, coverage floors, type coverage, CSS budgets, accessibility,
 and security scans provide complementary checks and review evidence.
 
 The labeled groups remain identifiable without relying on color alone.

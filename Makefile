@@ -173,15 +173,13 @@ deadcode: backend-deadcode ## Alias for make backend-deadcode
 
 fallow: frontend-fallow ## Alias for make frontend-fallow
 
-css-quality: frontend-css-quality ## Alias for make frontend-css-quality
-
 accessibility-audit: frontend-accessibility-audit ## Alias for make frontend-accessibility-audit
 
 lighthouse: frontend-lighthouse ## Alias for make frontend-lighthouse
 
 .PHONY: help setup service update-deps \
 	lint format type-check test type-coverage clean cache-clean docker-clean \
-	fallow deadcode css-quality accessibility-audit lighthouse \
+	fallow deadcode accessibility-audit lighthouse \
 	commitlint markdown-lint markdown-format spell-check workflow-lint actions-lock actions-lock-verify link-check security-scan secret-scan-ci file-naming hooks \
 	qa-backend qa-frontend qa \
 	run \
