@@ -252,8 +252,8 @@ importers:
         specifier: ^1.65.1
         version: 1.65.1
       '@projectwallace/css-code-quality':
-        specifier: ^3.1.5
-        version: 3.1.5
+        specifier: ^4.0.0
+        version: 4.0.0
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
@@ -1070,13 +1070,13 @@ packages:
   '@popperjs/core@2.11.8':
     resolution: {integrity: sha512-P1st0aksCrn9sGZhp8GMYwBnQsbvAWsZAX44oXNNvLHGqAOcoVxmjZiohstwQ7SqKnbR47akdNi+uleWD8+g6A==}
 
-  '@projectwallace/css-analyzer@9.9.9':
-    resolution: {integrity: sha512-pUgHk23C4FrZjyRmkzHzNq7mgZ7l8jc8M44XsNqOH/1EwPzupqD5BKK8ED5Dj1jzP2IyYsAJwZqgyrONH1MUFw==}
-    engines: {node: '>=18.0.0', pnpm: '>=11.0.0'}
+  '@projectwallace/css-analyzer@10.1.0':
+    resolution: {integrity: sha512-WFbc3rOZx28i6UtZh9vK3qDJEYKS9LoaR7E1dP67+LKFFtoy7MijWolyqjOpInhrdTSscxMzXf1v3zupEMAzig==}
+    engines: {node: '>=22.18.0', pnpm: '>=11.0.0'}
 
-  '@projectwallace/css-code-quality@3.1.5':
-    resolution: {integrity: sha512-ST6bMvtw28FNeXgwsALkGF4T2lwgrpg7zLEt6K95y5ytHlTeQdM5sZpEw5ugtpaS1aodMPau8oyVTXvVHRWzHw==}
-    engines: {node: '>=16.0.0', pnpm: '>=11.16.0'}
+  '@projectwallace/css-code-quality@4.0.0':
+    resolution: {integrity: sha512-mW+D/DwKgjy/aUqR7I395MI2eGRkUvlkvCj2iCSIjzxG3/WkWT6CbiiQY5AyBQM2uJ7z7TiWevk8836ShS/siQ==}
+    engines: {node: '>=22.18', pnpm: '>=11.16.0'}
 
   '@projectwallace/css-parser@0.20.0':
     resolution: {integrity: sha512-DACi18aYryfiiEs/orFYB+1aE9uPkq8DmwwOkrKZydbwqPnP0hUl+0xESnIfbld2p2zF23ufJNfBZyV3HQD0/g==}
@@ -3036,13 +3036,13 @@ snapshots:
 
   '@popperjs/core@2.11.8': {}
 
-  '@projectwallace/css-analyzer@9.9.9':
+  '@projectwallace/css-analyzer@10.1.0':
     dependencies:
       '@projectwallace/css-parser': 0.20.0
 
-  '@projectwallace/css-code-quality@3.1.5':
+  '@projectwallace/css-code-quality@4.0.0':
     dependencies:
-      '@projectwallace/css-analyzer': 9.9.9
+      '@projectwallace/css-analyzer': 10.1.0
 
   '@projectwallace/css-parser@0.20.0': {}
 
