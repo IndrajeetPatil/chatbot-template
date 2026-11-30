@@ -28,7 +28,7 @@ see [getting started](getting-started.md) for service selection and configuratio
 | `make qa`                                        | Format, lint, spelling, workflows, links, types, dead code, schema, coverage, mutants, and audits |
 | `make qa-backend` / `make qa-frontend`           | Checks for one service, including its dependency audit                                            |
 | `make deadcode` / `make backend-deadcode`        | Backend dead-code checks with unref                                                               |
-| `make format` / `make lint`                      | Ruff, Oxfmt, rumdl / ls-lint, Ruff, Oxlint, Biome (CSS), rumdl, typos, actionlint                 |
+| `make format` / `make lint`                      | Ruff, Oxfmt, rumdl / ls-lint, Ruff, Oxlint, Biome and Stylelint (CSS), rumdl, typos, actionlint   |
 | `make type-check` / `make type-coverage`         | Static types / 100% type coverage                                                                 |
 | `make test`                                      | Backend and frontend unit tests with coverage                                                     |
 | `make backend-snapshot-update`                   | Rewrite backend inline snapshots for review                                                       |
@@ -36,7 +36,7 @@ see [getting started](getting-started.md) for service selection and configuratio
 | `make backend-benchmark`                         | Backend CodSpeed benchmarks; correctness only outside CI                                          |
 | `make backend-validate-api-schema`               | Generate and validate OpenAPI without credentials                                                 |
 | `make backend-load-test`                         | Start the backend and Locust against it                                                           |
-| `make fallow` / `make css-quality`               | Frontend codebase / CSS analysis                                                                  |
+| `make fallow` / `make frontend-css-lint`         | Frontend codebase analysis / CSS rules and budgets with Biome and Stylelint                       |
 | `make accessibility-audit`                       | Build and run the axe-core audit                                                                  |
 | `make lighthouse`                                | Build and run Lighthouse CI                                                                       |
 | `make e2e-test` / `make e2e-test-docker`         | Local browser behavior / pinned visual renderer                                                   |
@@ -138,13 +138,13 @@ make qa
 | Toolchain                | Vite+ (Vite, Rolldown, Vitest, Oxlint, Oxfmt)            | uv                   |
 | Package manager          | pnpm, provisioned by Vite+                               | uv                   |
 | Formatter                | Oxfmt                                                    | Ruff                 |
-| Linter                   | Oxlint (type-aware); Biome for CSS only                  | Ruff                 |
+| Linter                   | Oxlint (type-aware); Biome and Stylelint for CSS only    | Ruff                 |
 | Import sorter            | Oxfmt                                                    | Ruff                 |
 | Type checker             | TypeScript (`vp check`)                                  | ty                   |
 | Type annotation coverage | type-coverage                                            | pyrefly              |
 | Security linting         | Oxlint (`react/no-danger`, `id-denylist`, DOM sink bans) | \-                   |
 | Codebase analysis        | Fallow                                                   | unref                |
-| CSS code quality         | @projectwallace/css-code-quality                         | \-                   |
+| CSS code quality         | Stylelint with @projectwallace/stylelint-plugin          | \-                   |
 | Accessibility audit      | @axe-core/playwright (WCAG A/AA, best practices)         | \-                   |
 | Markdown linting         | rumdl                                                    | rumdl                |
 | File naming              | ls-lint                                                  | ls-lint              |
@@ -199,15 +199,16 @@ make qa
   instead: `no-restricted-imports` requires Vite+ imports over `vite` and
   `vitest`, `no-restricted-properties` bans HTML-parsing DOM sinks, and
   `id-denylist` bans `dangerouslySetInnerHTML` keys in forwarded props objects.
-- Biome remains only because Oxlint cannot lint CSS; Oxfmt formats CSS.
+- Biome and Stylelint remain only because Oxlint cannot lint CSS; Oxfmt formats
+  CSS.
 - The React plugin uses `oxc-transform-react` through `react({ compiler: true })`
   for native automatic memoization, without Babel. This compiler is experimental;
   keep production browser and visual tests when changing it. Unit tests disable
   the compiler so coverage measures source rather than generated memo guards.
 - Browser compatibility uses Vite's default `build.target`; there is no
   Browserslist configuration or legacy transpiler integration.
-- Fallow, type-coverage, Playwright Test, Lighthouse CI, css-code-quality,
-  prek, ls-lint, rumdl, and commitlint run outside Vite+.
+- Fallow, type-coverage, Playwright Test, Lighthouse CI, Stylelint, prek,
+  ls-lint, rumdl, and commitlint run outside Vite+.
 
 ### Frontend tasks
 
@@ -300,7 +301,7 @@ package schema to match the lockfile.
 | Duplication              | Strict mode; minimum 50 tokens and 4 lines; built-in generated/test/mock exclusions retained                                                                                         |
 | Health and complexity    | Cyclomatic and cognitive complexity each ≤5, CRAP score <15.0, unit size ≤60 lines, file length ≤500 lines, and project health score ≥90                                             |
 | Execution                | `doctor` readiness check, combined analysis with `--fail-on-issues`, and health score gate with `--min-score 90`; fails on parse errors; standalone `make fallow`, also in QA suites |
-| CSS                      | Separate CSS quality and accessibility gates                                                                                                                                         |
+| CSS                      | Fallow ignores CSS; [CSS budgets](#css-budgets-with-stylelint) and accessibility are separate gates                                                                                  |
 
 - Discover the runtime entry (`src/main.tsx`), package scripts, and test/tool
   entry points through built-in plugins. Do not add QA scripts as runtime entries.
@@ -308,6 +309,23 @@ package schema to match the lockfile.
 - Recheck exceptions after upgrades. Directly imported QA packages and deleted
   mock paths need no exemptions.
 - No blanket test exclusions or disabling unresolved-import checks.
+
+## CSS budgets with Stylelint
+
+`make frontend-css-lint` (part of `make lint` and `make qa`) runs Biome and then
+Stylelint over `frontend/app/**/*.css` with
+[`frontend/.stylelintrc.yaml`](../frontend/.stylelintrc.yaml). The config
+enables every rule in the
+[`@projectwallace/stylelint-plugin`](https://github.com/projectwallace/stylelint-plugin)
+`recommended` preset as an error, including Stylelint's own
+`max-nesting-depth` and `selector-max-specificity`.
+
+| Aspect       | Policy                                                                                                                                                                        |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Target       | Source files, because `vp run qa` lints before it builds and a bundle would also measure KaTeX and hashed chunk names; each file ships as its own chunk, so each has a budget |
+| Budgets      | Every `max-*` and `min-*` rule is set to the value its file measures today, so any growth fails; unlisted files must meet the strictest value each rule accepts               |
+| Shorthands   | Single-value shorthands such as `margin: 0` pass; shorthands that set several longhands do not, so write `padding-block` and `padding-inline` instead of `padding: 1 2`       |
+| Changing one | Tighten a budget when a change improves its value; never loosen one to get green, and comment the config when a rule cannot hold (as for `!important`)                        |
 
 ## Lighthouse audits
 
@@ -334,7 +352,7 @@ Keep every check and threshold intact when changing reporting.
 | QA workflow             | Run `make qa-backend` and `make qa-frontend` as aggregate steps rather than separate per-tool steps                                            |
 | Fallow                  | `doctor`, combined analysis with `--fail-on-issues`, and health score gate (`--min-score 90`); report visible in CI logs                       |
 | Local Fallow            | Full report without quiet suppression; template statistics remain advisory                                                                     |
-| CSS quality             | Distinguish advisory scores; show penalty details on enforced failures                                                                         |
+| CSS quality             | Every Stylelint rule is an error; each failure names its rule, file, and observed value                                                        |
 | Dependency installation | Retain warnings and errors                                                                                                                     |
 | Lighthouse              | Self-contained workflow on pull requests and manual dispatch; median assertions across five mobile-throttled runs; retain reports as artifacts |
 | Tests                   | Compact progress plus failure diagnostics, annotations, coverage/HTML artifacts                                                                |
@@ -362,7 +380,7 @@ Never rely on CI reporter exit codes alone.
 | Client modules, hooks, and test helpers                   | camelCase, including test suffixes    | `useChatSetup.ts`, `testUtils.tsx`               |
 | Vite entry point                                          | `main.tsx`                            | `frontend/src/main.tsx`                          |
 | Frontend directories, CSS, fonts, and images              | kebab-case                            | `e2e-tests/`, `geist-mono-vf.woff`               |
-| End-to-end tests and TypeScript utility scripts           | kebab-case                            | `chat-page.spec.ts`, `css-quality.ts`            |
+| End-to-end tests and TypeScript utility scripts           | kebab-case                            | `chat-page.spec.ts`, `check-links.ts`            |
 | Shell scripts, Make fragments, docs, and config basenames | kebab-case                            | `post-create.sh`, `backend.mk`, `update-deps.md` |
 
 - Preserve standard names: `README.md`, `AGENTS.md`, `CLAUDE.md`, `Dockerfile`,

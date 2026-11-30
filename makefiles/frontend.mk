@@ -38,11 +38,11 @@ frontend-check: ## Check frontend formatting, linting, and types with Vite+
 frontend-qa: ## Run frontend QA checks with Vite+
 	cd $(FRONTEND_DIR) && $(VP) run qa
 
-frontend-css-lint: ## Lint frontend CSS with Biome
+frontend-css-lint: ## Lint frontend CSS with Biome and Stylelint
 	cd $(FRONTEND_DIR) && $(VP) run lint:css
 
-frontend-lint: ## Lint frontend code with Oxlint and Biome
-	@echo "$(COLOR_BLUE_BG)Running frontend linting with Oxlint and Biome (CSS)...$(COLOR_RESET)"
+frontend-lint: ## Lint frontend code with Oxlint, Biome, and Stylelint
+	@echo "$(COLOR_BLUE_BG)Running frontend linting with Oxlint, Biome, and Stylelint (CSS)...$(COLOR_RESET)"
 	cd $(FRONTEND_DIR) && $(VP) lint --deny-warnings $(LINT_ARGS) && $(VP) run lint:css
 
 frontend-format: ## Format frontend code with Oxfmt
@@ -72,10 +72,6 @@ frontend-audit: ## Audit frontend dependencies with pnpm
 frontend-fallow: ## Run frontend dead-code, complexity, and duplication checks
 	@echo "$(COLOR_BLUE_BG)Running frontend dead-code/complexity/duplication checks with fallow...$(COLOR_RESET)"
 	cd $(FRONTEND_DIR) && $(VP) run fallow
-
-frontend-css-quality: ## Run frontend CSS quality checks
-	@echo "$(COLOR_BLUE_BG)Running frontend CSS code quality checks...$(COLOR_RESET)"
-	cd $(FRONTEND_DIR) && $(VP) run css-quality
 
 frontend-accessibility-audit: ## Run frontend axe accessibility audit across UI states
 	@echo "$(COLOR_BLUE_BG)Running frontend axe accessibility audit across UI states, themes, and layouts...$(COLOR_RESET)"
@@ -123,5 +119,5 @@ frontend-clean: ## Clean frontend build artifacts and caches
 .PHONY: frontend-setup frontend-toolchain-align frontend-check frontend-qa frontend-css-lint \
 	frontend-lint frontend-format config-format frontend-type-check \
 	frontend-unit-test frontend-test frontend-build frontend-audit frontend-fallow \
-	frontend-css-quality frontend-accessibility-audit frontend-type-coverage \
+	frontend-accessibility-audit frontend-type-coverage \
 	frontend-lighthouse frontend-e2e-test frontend-e2e-test-docker frontend-clean run-frontend frontend-preview
