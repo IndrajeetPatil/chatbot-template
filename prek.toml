@@ -13,7 +13,7 @@ id = "check-useless-excludes"
 
 [[repos]]
 repo = "https://github.com/astral-sh/ruff-pre-commit"
-rev = "ef6cf06c079dd6b299dfc720b0f14400c9d168e1" # frozen: v0.17.5
+rev = "9026c9127e153371d7a78dfcb0c45ae2046a3d10" # frozen: v0.17.6
 
 [[repos.hooks]]
 id = "ruff-check"
@@ -25,15 +25,15 @@ types_or = ["python", "pyi", "jupyter", "markdown"]
 
 [[repos]]
 repo = "https://github.com/astral-sh/ty-pre-commit"
-rev = "53d9c26363b275be71a9342a87d55c0d1825cc06" # frozen: v0.0.107
+rev = "3d5db9d8520eed06d2717bd6f5d9bc1383faddb2" # frozen: v0.0.114
 
 [[repos.hooks]]
 id = "ty"
 args = ["--directory=backend", "--isolated"]
 
 [[repos]]
-repo = "https://github.com/Apakottur/unref"
-rev = "d7e9b1753549ee410beee2415f0727eca2812c6f" # frozen: v0.3.0
+repo = "https://github.com/Apakottur/unref-pre-commit"
+rev = "de75f23937bcd547cc81dba4a4731c1163f2ce3e" # frozen: v0.6.2
 
 [[repos.hooks]]
 id = "unref"
@@ -41,7 +41,7 @@ args = ["--config=backend/pyproject.toml", "backend"]
 
 [[repos]]
 repo = "https://github.com/rvben/rumdl-pre-commit"
-rev = "539ea2e1c5a0eb8adeb5fe0b1e2eb66fa5827042" # frozen: v0.3.5
+rev = "bbae6c7d03f733058116f922c835a7fd500ce30a" # frozen: v0.3.10
 
 [[repos.hooks]]
 id = "rumdl"

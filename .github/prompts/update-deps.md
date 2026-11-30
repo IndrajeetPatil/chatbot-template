@@ -32,7 +32,7 @@ project dependencies and lockfiles:
 
 - Update the CLI with `vp update -g agent-browser`; `vp list -g` shows its
   version.
-- Run the Skills CLI as `vp dlx skills@1.9.0` (`npx` fails where `devEngines`
+- Run the Skills CLI as `vp dlx skills@1.9.1` (`npx` fails where `devEngines`
   requires pnpm). If `npm view skills version` is newer, review its changelog
   and bump the pin here.
 - If `check` reports an upstream update, review any local edits, then run
@@ -142,11 +142,12 @@ same SHA-pinning convention the repo uses for GitHub Actions. Never rewrite a
 frozen `rev` back to a bare mutable tag.
 
 Compare the resolved `ty` and `unref` versions in `backend/uv.lock` with the
-frozen `ty-pre-commit` and `unref` versions in `prek.toml`. If either hook lags
-PyPI, consider keeping the project at the hook's version; if they differ,
-mention the skew and its effect on QA versus pre-commit in the PR. Likewise
-keep the `rumdl` version in the `Makefile` (`markdown-lint`, `markdown-format`)
-equal to the frozen `rumdl-pre-commit` tag. Run both `make qa` and `make hooks`.
+frozen `ty-pre-commit` and `unref-pre-commit` versions in `prek.toml`. If
+either hook lags PyPI, consider keeping the project at the hook's version; if
+they differ, mention the skew and its effect on QA versus pre-commit in the PR.
+Likewise keep the `rumdl` version in the `Makefile` (`markdown-lint`,
+`markdown-format`) equal to the frozen `rumdl-pre-commit` tag. Run both
+`make qa` and `make hooks`.
 
 CI installs prek with `prek-version: latest-known`, the newest version in the
 prek action's bundled checksum table, so updating the action pin also updates
