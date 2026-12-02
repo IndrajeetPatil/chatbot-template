@@ -13,6 +13,9 @@ overrides:
   katex: "^0.19.1"
   # type-coverage-core caps minimatch at v10; GHSA-g3hv-75wg-m249 is fixed in 11.0.1.
   minimatch@<11.0.1: "^11.0.1"
+# `vp migrate` (make frontend-toolchain-align) manages the Vite+ entries in
+# `catalog`, `overrides`, `peerDependencyRules`, and `minimumReleaseAgeExclude`,
+# and re-adds any that are removed by hand.
 peerDependencyRules:
   allowAny:
     - vitest
