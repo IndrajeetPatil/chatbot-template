@@ -181,13 +181,21 @@ the suite against each mutant. It takes seconds, so it runs in `make qa`,
 
 - Configuration lives in `[tool.mutmut]` in
   [pyproject.toml](../backend/pyproject.toml).
+
 - Inspect a survivor with `cd backend && uv run mutmut show <mutant-name>`, and
   rerun just that mutant with `uv run mutmut run <mutant-name>` after changing
   the tests.
+
 - Kill a survivor with an assertion on a boundary the backend owns. If no
   observable behavior can tell the mutant apart, simplify the code rather than
   writing a test that pins an incidental detail.
-- mutmut does not mutate module-level constants such as the request limits.
+
+- mutmut does not mutate module-level constants such as the request limits, and
+  skips decorated functions other than single `@staticmethod` or `@classmethod`
+  decorators. Keep non-trivial logic for cached builders, Pydantic validators,
+  properties, and route handlers in undecorated helpers so mutation testing
+  exercises it.
+
 - Unit tests alone count: benchmarks live outside `tests/`, so their sanity
   checks neither kill mutants nor add coverage.
 

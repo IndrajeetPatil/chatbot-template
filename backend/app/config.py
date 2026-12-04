@@ -11,6 +11,32 @@ if TYPE_CHECKING:
     lazy from typing import ClassVar
 
 
+def _validate_rate_limit(value: str) -> str:
+    try:
+        parse(value)
+    except ValueError as error:
+        msg: str = f"Invalid rate limit format: {value}"
+        raise ValueError(msg) from error
+    return value
+
+
+def _validate_azure_settings(settings: Settings) -> Settings:
+    if not settings.testing:
+        missing: list[str] = [
+            name
+            for name, value in [
+                ("AZURE_OPENAI_ENDPOINT", settings.azure_openai_endpoint),
+                ("AZURE_OPENAI_API_KEY", settings.azure_openai_api_key),
+                ("AZURE_OPENAI_API_VERSION", settings.azure_openai_api_version),
+            ]
+            if not value.strip()
+        ]
+        if missing:
+            msg: str = f"Missing required Azure OpenAI settings: {', '.join(missing)}"
+            raise ValueError(msg)
+    return settings
+
+
 class Settings(BaseSettings):
     """Runtime configuration; Azure credentials are required outside tests."""
 
@@ -33,41 +59,13 @@ class Settings(BaseSettings):
     @field_validator("chat_rate_limit", mode="after")
     @classmethod
     def validate_rate_limit(cls, v: str) -> str:
-        """Check that the rate limit parses as a `limits` expression.
-
-        Raises:
-            ValueError: if it does not.
-        """
-        try:
-            parse(v)
-        except ValueError as e:
-            msg: str = f"Invalid rate limit format: {v}"
-            raise ValueError(msg) from e
-        return v
+        """Check that the rate limit parses as a `limits` expression."""
+        return _validate_rate_limit(v)
 
     @model_validator(mode="after")
     def validate_azure_settings(self) -> Settings:
-        """Require the Azure OpenAI endpoint, key and API version outside tests.
-
-        Raises:
-            ValueError: naming every missing setting.
-        """
-        if not self.testing:
-            missing: list[str] = [
-                name
-                for name, value in [
-                    ("AZURE_OPENAI_ENDPOINT", self.azure_openai_endpoint),
-                    ("AZURE_OPENAI_API_KEY", self.azure_openai_api_key),
-                    ("AZURE_OPENAI_API_VERSION", self.azure_openai_api_version),
-                ]
-                if not value.strip()
-            ]
-            if missing:
-                msg: str = (
-                    f"Missing required Azure OpenAI settings: {', '.join(missing)}"
-                )
-                raise ValueError(msg)
-        return self
+        """Require the Azure OpenAI endpoint, key and API version outside tests."""
+        return _validate_azure_settings(self)
 
 
 @cache

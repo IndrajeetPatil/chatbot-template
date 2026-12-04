@@ -24,9 +24,7 @@ if TYPE_CHECKING:
 type ChatMessage = dict[str, str]
 
 
-@cache
-def get_azure_openai_client() -> AzureOpenAI:
-    """Return the Azure OpenAI client, built once from the settings."""
+def _build_azure_openai_client() -> AzureOpenAI:
     settings: Settings = get_settings()
     return AzureOpenAI(
         azure_endpoint=settings.azure_openai_endpoint,
@@ -34,6 +32,12 @@ def get_azure_openai_client() -> AzureOpenAI:
         api_key=settings.azure_openai_api_key,
         max_retries=5,
     )
+
+
+@cache
+def get_azure_openai_client() -> AzureOpenAI:
+    """Return the Azure OpenAI client, built once from the settings."""
+    return _build_azure_openai_client()
 
 
 def _create_openai_stream(
