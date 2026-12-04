@@ -55,6 +55,31 @@ class TextPart(BaseModel):
     text: Annotated[str, Field(max_length=_MAX_MESSAGE_CHARS)]
 
 
+def _validate_ui_message(message: UIMessage) -> UIMessage:
+    # `content` is already length-capped by its field and takes precedence
+    # over `parts`, so only a parts-only message needs further checks.
+    if message.content is not None:
+        return message
+    if not message.parts:
+        msg: str = "At least one of 'content' or 'parts' must be provided."
+        raise ValueError(msg)
+    # Each part is capped individually, but the joined result must also stay
+    # within the per-message limit so a request can't concatenate many parts
+    # into an oversized payload forwarded to Azure. Sum the part lengths
+    # instead of len(message.text) so an abusive payload is rejected without
+    # first materializing the fully-joined string.
+    if sum(len(part.text) for part in message.parts) > _MAX_MESSAGE_CHARS:
+        msg = f"Joined message text must not exceed {_MAX_MESSAGE_CHARS} characters."
+        raise ValueError(msg)
+    return message
+
+
+def _ui_message_text(message: UIMessage) -> str:
+    if message.content is not None:
+        return message.content
+    return "".join(part.text for part in message.parts)
+
+
 class UIMessage(BaseModel):
     """A chat message from the frontend, as text content or text parts."""
 
@@ -64,36 +89,13 @@ class UIMessage(BaseModel):
 
     @model_validator(mode="after")
     def validate_content_or_parts(self) -> UIMessage:
-        """Require content or parts, and cap the joined length of parts.
-
-        Raises:
-            ValueError: if both are missing or the joined parts are too long.
-        """
-        # `content` is already length-capped by its field and takes precedence
-        # over `parts`, so only a parts-only message needs further checks.
-        if self.content is not None:
-            return self
-        if not self.parts:
-            msg: str = "At least one of 'content' or 'parts' must be provided."
-            raise ValueError(msg)
-        # Each part is capped individually, but the joined result must also stay
-        # within the per-message limit so a request can't concatenate many parts
-        # into an oversized payload forwarded to Azure. Sum the part lengths
-        # instead of len(self.text) so an abusive payload is rejected without
-        # first materializing the fully-joined string.
-        if sum(len(part.text) for part in self.parts) > _MAX_MESSAGE_CHARS:
-            msg = (
-                f"Joined message text must not exceed {_MAX_MESSAGE_CHARS} characters."
-            )
-            raise ValueError(msg)
-        return self
+        """Require content or parts, and cap the joined length of parts."""
+        return _validate_ui_message(self)
 
     @property
     def text(self) -> str:
         """The message text: its content, else its parts joined."""
-        if self.content is not None:
-            return self.content
-        return "".join(part.text for part in self.parts)
+        return _ui_message_text(self)
 
 
 class ChatRequest(BaseModel):
@@ -123,18 +125,7 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.post(
-    "/api/v1/chat",
-    response_class=StreamingResponse,
-    responses={
-        200: {
-            "content": {"text/plain": {}},
-            "description": "Plain-text assistant response stream.",
-        },
-    },
-)
-def chat(request: Request, body: ChatRequest) -> StreamingResponse:
-    """Stream the assistant's reply to the conversation as plain text."""
+def _stream_chat_response(request: Request, body: ChatRequest) -> StreamingResponse:
     _enforce_rate_limit(request)
     messages: list[ChatMessage] = _to_openai_messages(body.messages)
     logger.debug(
@@ -152,6 +143,21 @@ def chat(request: Request, body: ChatRequest) -> StreamingResponse:
         ),
         media_type="text/plain; charset=utf-8",
     )
+
+
+@app.post(
+    "/api/v1/chat",
+    response_class=StreamingResponse,
+    responses={
+        200: {
+            "content": {"text/plain": {}},
+            "description": "Plain-text assistant response stream.",
+        },
+    },
+)
+def chat(request: Request, body: ChatRequest) -> StreamingResponse:
+    """Stream the assistant's reply to the conversation as plain text."""
+    return _stream_chat_response(request, body)
 
 
 def _to_openai_messages(messages: list[UIMessage]) -> list[ChatMessage]:

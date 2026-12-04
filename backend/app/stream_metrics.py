@@ -1,7 +1,6 @@
 """Timing and token metrics for one Azure OpenAI response stream."""
 
 lazy import json
-lazy from contextlib import contextmanager
 lazy from dataclasses import dataclass
 lazy from time import perf_counter
 lazy from typing import TYPE_CHECKING, Literal
@@ -9,7 +8,7 @@ lazy from typing import TYPE_CHECKING, Literal
 lazy from loguru import logger
 
 if TYPE_CHECKING:
-    lazy from collections.abc import Generator
+    lazy from types import TracebackType
 
     lazy from openai.types.chat import ChatCompletionChunk
     lazy from openai.types.completion_usage import CompletionUsage
@@ -66,30 +65,40 @@ class StreamMetrics:
         )
 
 
-@contextmanager
+class _MeasuredStream:
+    """Context manager that times a stream and logs its metrics on exit."""
+
+    def __init__(
+        self,
+        model: AssistantModel,
+        reasoning_effort: ReasoningEffort,
+    ) -> None:
+        self._metrics: StreamMetrics = StreamMetrics(
+            model=model,
+            reasoning_effort=reasoning_effort,
+            started_at=perf_counter(),
+        )
+
+    def __enter__(self) -> StreamMetrics:
+        return self._metrics
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        _exc_value: BaseException | None,
+        _traceback: TracebackType | None,
+    ) -> None:
+        status: StreamStatus = "error"
+        if exc_type is None:
+            status = "completed"
+        elif issubclass(exc_type, GeneratorExit):
+            status = "interrupted"
+        self._metrics.log(status)
+
+
 def measure_stream(
     model: AssistantModel,
     reasoning_effort: ReasoningEffort,
-) -> Generator[StreamMetrics]:
-    """Time a stream and log its metrics once it completes, fails or is closed.
-
-    Yields:
-        The metrics to record each chunk into.
-
-    Raises:
-        GeneratorExit: re-raised after logging when the consumer closes the stream.
-    """
-    metrics: StreamMetrics = StreamMetrics(
-        model=model,
-        reasoning_effort=reasoning_effort,
-        started_at=perf_counter(),
-    )
-    status: StreamStatus = "error"
-    try:
-        yield metrics
-        status = "completed"
-    except GeneratorExit:
-        status = "interrupted"
-        raise
-    finally:
-        metrics.log(status)
+) -> _MeasuredStream:
+    """Time a stream and log its metrics once it completes, fails or is closed."""
+    return _MeasuredStream(model, reasoning_effort)
