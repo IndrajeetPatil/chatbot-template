@@ -18,6 +18,7 @@ if TYPE_CHECKING:
 
     lazy from app.azure_client import ChatMessage
     lazy from app.entities import AssistantModel, ReasoningEffort
+    lazy from tests.conftest import DiagnosticsReader
 
 type Payload = dict[str, Any]
 
@@ -121,6 +122,7 @@ def rejection_reasons(response: TestClientResponse) -> list[Payload]:
 def test_post_chat_streams_and_forwards_the_conversation(
     client: TestClient,
     forwarded: list[Payload],
+    diagnostics: DiagnosticsReader,
     message: Payload,
     expected: object,
 ) -> None:
@@ -135,13 +137,76 @@ def test_post_chat_streams_and_forwards_the_conversation(
 
     assert response.status_code == status.HTTP_200_OK
     assert response.text == "Hello world"
-    assert response.headers["content-type"].startswith("text/plain")
+    assert response.headers["content-type"] == "text/plain; charset=utf-8"
+    assert diagnostics() == snapshot([
+        (
+            "DEBUG",
+            "Received chat stream request with 2 messages, model=gpt-5.6-sol, reasoning_effort=MEDIUM",
+        ),
+    ])
     # The system prompt has its own test below; snapshotting everything else
     # also catches a field the endpoint starts forwarding unnoticed.
     assert [
         {key: value for key, value in call.items() if key != "system"}
         for call in forwarded
     ] == expected
+
+
+def test_post_chat_accepts_joined_parts_at_character_limit(
+    client: TestClient,
+    forwarded: list[Payload],
+) -> None:
+    half: str = "x" * 16_000
+    response: TestClientResponse = client.post(
+        "/api/v1/chat",
+        json={"messages": [parts_message(half, half)]},
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    assert len(forwarded[0]["conversation"][0]["content"]) == 32_000
+
+
+def test_post_chat_prefers_content_over_parts_when_both_are_present(
+    client: TestClient,
+    forwarded: list[Payload],
+) -> None:
+    response: TestClientResponse = client.post(
+        "/api/v1/chat",
+        json={
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello from content",
+                    "parts": [{"type": "text", "text": "Ignored part"}],
+                },
+            ],
+        },
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    assert forwarded[0]["conversation"] == snapshot([
+        {"role": "user", "content": "Hello from content"},
+    ])
+
+
+def test_post_chat_keeps_empty_content_precedence_over_parts(
+    client: TestClient,
+) -> None:
+    response: TestClientResponse = client.post(
+        "/api/v1/chat",
+        json={
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "",
+                    "parts": [{"type": "text", "text": "Ignored part"}],
+                },
+            ],
+        },
+    )
+
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json() == {"detail": "At least one text message is required."}
 
 
 def test_post_chat_prepends_the_response_format_system_prompt(
