@@ -101,16 +101,13 @@ export default defineConfig({
     },
   },
   publicDir: "app/favicon",
-  // `host: true` binds every interface so the devcontainer port forward works.
   // Neither server sets `strictPort`: `make qa` must not fail just because a
   // development server already holds 3000.
   server: {
-    host: true,
     port: 3000,
     proxy: CHAT_API_PROXY,
   },
   preview: {
-    host: true,
     port: 3000,
     proxy: CHAT_API_PROXY,
   },

@@ -24,24 +24,23 @@ When a comment concerns a version or tooling inconsistency (e.g. Vite+, pnpm,
 Node), search the entire repository for every place that version is declared and
 fix all of them in one go — not just the specific line the reviewer flagged.
 
-Vite+ (`vp`) provisions both Node.js and pnpm locally, in CI, in the
-devcontainer, and in the Docker builder. For Vite+ itself, keep the `vite-plus`
-catalog entry in `frontend/pnpm-workspace.yaml`, `VP_VERSION` and its checksums
-in `frontend/scripts/install-vp.sh`, the `ghcr.io/voidzero-dev/vite-plus` builder
-image in `frontend/Dockerfile`, and the `voidzero-dev/setup-vp` action pin aligned.
+Vite+ (`vp`) provisions both Node.js and pnpm locally, in CI, and in the Docker
+builder. For Vite+ itself, keep the `vite-plus` catalog entry in
+`frontend/pnpm-workspace.yaml`, `VP_VERSION` and its checksums in
+`frontend/scripts/install-vp.sh`, the `ghcr.io/voidzero-dev/vite-plus` builder
+image in `frontend/Dockerfile`, and the `voidzero-dev/setup-vp` action pin
+aligned.
 
 For pnpm, the canonical version lives in `frontend/package.json`
 (`packageManager`). For Node.js, it lives in `frontend/.node-version`, which the
 workflows pass to `setup-vp` as `node-version-file`. Do not mirror either version
-into workflow files, and do not add `actions/setup-node`, Corepack, a Node
-devcontainer feature, or another Node version file.
+into workflow files, and do not add `actions/setup-node`, Corepack, or another
+Node version file.
 
 For Python, keep `backend/pyproject.toml`, `backend/uv.lock`, and
 `backend/Dockerfile` aligned. For uv, the canonical version lives in
 `backend/pyproject.toml` (`[tool.uv]` `required-version`); the workflows read it
-via `astral-sh/setup-uv`'s `working-directory` input, and
-`.devcontainer/post-create.sh` derives the local install version from the same
-field.
+via `astral-sh/setup-uv`'s `working-directory` input.
 
 When a review asks for validation, choose the narrowest relevant check first,
 then run broader gates before pushing if the change affects shared behaviour,

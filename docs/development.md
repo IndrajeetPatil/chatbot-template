@@ -394,14 +394,14 @@ Never rely on CI reporter exit codes alone.
 - Naming runs across the whole repository in `make lint`, all QA suites, and the
   pre-commit hook, including when only naming rules change.
 
-| Hook task            | Command / requirement                                                                                                                                                               |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Install hooks        | `prek install`                                                                                                                                                                      |
-| Naming only          | `make file-naming` or `prek run ls-lint --all-files`                                                                                                                                |
-| All pre-commit hooks | `make hooks`                                                                                                                                                                        |
-| PATH                 | Both `make` and `ls-lint` must be available                                                                                                                                         |
-| Installing ls-lint   | Devcontainer and QA/prek CI use checksum-verified 2.3.2; elsewhere follow the [versioned instructions](https://ls-lint.org/2.3/getting-started/installation.html) and verify SHA256 |
-| Commit messages      | Conventional commits; lowercase or uppercase types accepted (`feat`, `FEAT`)                                                                                                        |
+| Hook task            | Command / requirement                                                                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Install hooks        | `prek install`                                                                                                                                                      |
+| Naming only          | `make file-naming` or `prek run ls-lint --all-files`                                                                                                                |
+| All pre-commit hooks | `make hooks`                                                                                                                                                        |
+| PATH                 | Both `make` and `ls-lint` must be available                                                                                                                         |
+| Installing ls-lint   | QA/prek CI uses checksum-verified 2.3.2; elsewhere follow the [versioned instructions](https://ls-lint.org/2.3/getting-started/installation.html) and verify SHA256 |
+| Commit messages      | Conventional commits; lowercase or uppercase types accepted (`feat`, `FEAT`)                                                                                        |
 
 ## Maintenance constraints
 

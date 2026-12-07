@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Install the pinned lychee link checker into /usr/local/bin after verifying
-# its release checksum. Used by the devcontainer; on macOS, `brew install lychee`.
+# its release checksum. On macOS, `brew install lychee` instead.
 LYCHEE_VERSION=0.24.2
 
 case "$(uname -s)-$(uname -m)" in
