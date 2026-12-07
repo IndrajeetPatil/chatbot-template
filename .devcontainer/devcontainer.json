@@ -27,7 +27,6 @@
         "ms-python.debugpy",
         "charliermarsh.ruff",
         "VoidZero.vite-plus-extension-pack",
-        "biomejs.biome",
         "ms-azuretools.vscode-docker"
       ],
       "settings": {

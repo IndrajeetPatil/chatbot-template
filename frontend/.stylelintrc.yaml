@@ -10,9 +10,12 @@
 # the app shell, `markdown.css` with the lazy markdown renderer), so each is
 # measured on its own.
 extends:
+  - "stylelint-config-recommended"
   - "@projectwallace/stylelint-plugin/configs/recommended"
 
 rules:
+  # Disallow `!important` outside explicitly justified overrides.
+  declaration-no-important: true
   # The base values are the strictest each rule accepts, so a stylesheet
   # without an override below must meet them. Some rules reject 0 (the
   # `max-average-*` rules, `max-lines-of-code`, `max-file-size`, and most
@@ -127,10 +130,10 @@ overrides:
       "projectwallace/max-declarations": 22
       "projectwallace/max-lines-of-code": 33
       "projectwallace/max-selector-complexity": 2
-      "projectwallace/max-file-size": 1443
+      "projectwallace/max-file-size": 1176
       "projectwallace/max-embedded-content-size": 1
-      "projectwallace/max-comment-size": 525
-      "projectwallace/max-comments": 5
+      "projectwallace/max-comment-size": 268
+      "projectwallace/max-comments": 3
       "projectwallace/max-average-selectors-per-rule": 2
       "projectwallace/max-average-declarations-per-rule": 3
       "projectwallace/max-average-selector-complexity": 2

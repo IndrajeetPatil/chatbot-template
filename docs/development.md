@@ -28,7 +28,7 @@ see [getting started](getting-started.md) for service selection and configuratio
 | `make qa`                                        | Format, lint, spelling, workflows, links, types, dead code, schema, coverage, mutants, and audits |
 | `make qa-backend` / `make qa-frontend`           | Checks for one service, including its dependency audit                                            |
 | `make deadcode` / `make backend-deadcode`        | Backend dead-code checks with unref                                                               |
-| `make format` / `make lint`                      | Ruff, Oxfmt, rumdl / ls-lint, Ruff, Oxlint, Biome and Stylelint (CSS), rumdl, typos, actionlint   |
+| `make format` / `make lint`                      | Ruff, Oxfmt, rumdl / ls-lint, Ruff, Oxlint, Stylelint (CSS), rumdl, typos, actionlint             |
 | `make type-check` / `make type-coverage`         | Static types / 100% type coverage                                                                 |
 | `make test`                                      | Backend and frontend unit tests with coverage                                                     |
 | `make backend-snapshot-update`                   | Rewrite backend inline snapshots for review                                                       |
@@ -36,7 +36,7 @@ see [getting started](getting-started.md) for service selection and configuratio
 | `make backend-benchmark`                         | Backend CodSpeed benchmarks; correctness only outside CI                                          |
 | `make backend-validate-api-schema`               | Generate and validate OpenAPI without credentials                                                 |
 | `make backend-load-test`                         | Start the backend and Locust against it                                                           |
-| `make fallow` / `make frontend-css-lint`         | Frontend codebase analysis / CSS rules and budgets with Biome and Stylelint                       |
+| `make fallow` / `make frontend-css-lint`         | Frontend codebase analysis / CSS rules and budgets with Stylelint                                 |
 | `make accessibility-audit`                       | Build and run the axe-core audit                                                                  |
 | `make lighthouse`                                | Build and run Lighthouse CI                                                                       |
 | `make e2e-test` / `make e2e-test-docker`         | Local browser behavior / pinned visual renderer                                                   |
@@ -138,7 +138,7 @@ make qa
 | Toolchain                | Vite+ (Vite, Rolldown, Vitest, Oxlint, Oxfmt)            | uv                   |
 | Package manager          | pnpm, provisioned by Vite+                               | uv                   |
 | Formatter                | Oxfmt                                                    | Ruff                 |
-| Linter                   | Oxlint (type-aware); Biome and Stylelint for CSS only    | Ruff                 |
+| Linter                   | Oxlint (type-aware); Stylelint for CSS                   | Ruff                 |
 | Import sorter            | Oxfmt                                                    | Ruff                 |
 | Type checker             | TypeScript (`vp check`)                                  | ty                   |
 | Type annotation coverage | type-coverage                                            | pyrefly              |
@@ -199,8 +199,7 @@ make qa
   instead: `no-restricted-imports` requires Vite+ imports over `vite` and
   `vitest`, `no-restricted-properties` bans HTML-parsing DOM sinks, and
   `id-denylist` bans `dangerouslySetInnerHTML` keys in forwarded props objects.
-- Biome and Stylelint remain only because Oxlint cannot lint CSS; Oxfmt formats
-  CSS.
+- Stylelint remains only because Oxlint cannot lint CSS; Oxfmt formats CSS.
 - The React plugin uses `oxc-transform-react` through `react({ compiler: true })`
   for native automatic memoization, without Babel. This compiler is experimental;
   keep production browser and visual tests when changing it. Unit tests disable
@@ -312,10 +311,11 @@ package schema to match the lockfile.
 
 ## CSS budgets with Stylelint
 
-`make frontend-css-lint` (part of `make lint` and `make qa`) runs Biome and then
-Stylelint over `frontend/app/**/*.css` with
+`make frontend-css-lint` (part of `make lint` and `make qa`) runs Stylelint over
+`frontend/app/**/*.css` with
 [`frontend/.stylelintrc.yaml`](../frontend/.stylelintrc.yaml). The config
-enables every rule in the
+combines [`stylelint-config-recommended`](https://github.com/stylelint/stylelint-config-recommended)
+and `declaration-no-important` with every rule in the
 [`@projectwallace/stylelint-plugin`](https://github.com/projectwallace/stylelint-plugin)
 `recommended` preset as an error, including Stylelint's own
 `max-nesting-depth` and `selector-max-specificity`.

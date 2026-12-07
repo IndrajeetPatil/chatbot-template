@@ -38,11 +38,11 @@ frontend-check: ## Check frontend formatting, linting, and types with Vite+
 frontend-qa: ## Run frontend QA checks with Vite+
 	cd $(FRONTEND_DIR) && $(VP) run qa
 
-frontend-css-lint: ## Lint frontend CSS with Biome and Stylelint
+frontend-css-lint: ## Lint frontend CSS with Stylelint
 	cd $(FRONTEND_DIR) && $(VP) run lint:css
 
-frontend-lint: ## Lint frontend code with Oxlint, Biome, and Stylelint
-	@echo "$(COLOR_BLUE_BG)Running frontend linting with Oxlint, Biome, and Stylelint (CSS)...$(COLOR_RESET)"
+frontend-lint: ## Lint frontend code with Oxlint and Stylelint
+	@echo "$(COLOR_BLUE_BG)Running frontend linting with Oxlint and Stylelint (CSS)...$(COLOR_RESET)"
 	cd $(FRONTEND_DIR) && $(VP) lint --deny-warnings $(LINT_ARGS) && $(VP) run lint:css
 
 frontend-format: ## Format frontend code with Oxfmt
