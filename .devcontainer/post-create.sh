@@ -28,7 +28,7 @@ PY
 )
 curl -fsSLO --retry 3 --retry-delay 2 --retry-all-errors \
   "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-installer.sh"
-echo "51781aafe6950cc659f79873e1bdca55fbb9da6e0ef650bf98093a0f0aaaf453  uv-installer.sh" | sha256sum -c
+echo "6a1d7a83617dc91eaf8a991bc49a9995582d729805fb49eccc4706e9066c0f4d  uv-installer.sh" | sha256sum -c
 UV_VERSION="${UV_VERSION}" sh uv-installer.sh
 rm uv-installer.sh
 export PATH="$HOME/.local/bin:$PATH"

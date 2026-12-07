@@ -38,6 +38,7 @@ test("labels every supported model", () => {
   const labels = Object.values(AssistantModel).map((model) =>
     getModelDisplay(model),
   );
+
   expect(labels).toStrictEqual(["GPT-6 Astra", "GPT-5.6 Sol"]);
 });
 
@@ -45,5 +46,6 @@ test("labels every supported reasoning effort", () => {
   const labels = Object.values(ReasoningEffort).map((effort) =>
     getReasoningEffortDisplay(effort),
   );
+
   expect(labels).toStrictEqual(["Low", "Medium", "High"]);
 });

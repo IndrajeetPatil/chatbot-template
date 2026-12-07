@@ -22,6 +22,7 @@ for (const colorScheme of ["light", "dark"] as const) {
   ]) {
     test.describe(`${colorScheme} ${viewport.name}`, () => {
       test.use({ colorScheme, viewport });
+
       const snapshot = (state: string) =>
         `${state}-${colorScheme}-${viewport.name}.png`;
 
@@ -31,7 +32,9 @@ for (const colorScheme of ["light", "dark"] as const) {
 
       test("initial page and validation", async ({ page }) => {
         await expect(page).toHaveScreenshot(snapshot("initial"));
+
         await page.getByRole("button", { name: "Send", exact: true }).click();
+
         await expect(page.getByRole("textbox")).toHaveAttribute(
           "aria-invalid",
           "true",
@@ -43,12 +46,15 @@ for (const colorScheme of ["light", "dark"] as const) {
         await page
           .getByRole("button", { name: /Select assistant model/u })
           .click();
+
         await expect(page.getByRole("menu")).toBeVisible();
         await expect(page).toHaveScreenshot(snapshot("models"));
+
         await page.keyboard.press("Escape");
         await page
           .getByRole("button", { name: /Select reasoning effort/u })
           .click();
+
         await expect(page.getByRole("menu")).toBeVisible();
         await expect(page).toHaveScreenshot(snapshot("reasoning"));
       });
@@ -56,20 +62,26 @@ for (const colorScheme of ["light", "dark"] as const) {
       test("markdown conversation", async ({ page }) => {
         await mockChatReply(page, MARKDOWN_REPLY);
         await sendMessage(page, "Show me a short code example.");
+
         // The lazy markdown renderer must finish before capturing the page.
         await expect(page.locator(".markdown pre > code")).toBeVisible();
         await expect(page.locator(".katex-display")).toBeVisible();
+
         await page.evaluate(async () => document.fonts.ready);
+
         await expect(page).toHaveScreenshot(snapshot("conversation"));
       });
 
       test("pending response", async ({ page }) => {
         await sendPendingMessage(page);
+
         await expect(page.getByRole("textbox")).toBeDisabled();
         await expect(
           page.getByRole("button", { name: "Regenerate response" }),
         ).toBeDisabled();
+
         await page.mouse.move(0, 0);
+
         await expect(page).toHaveScreenshot(snapshot("pending"));
       });
 
@@ -82,6 +94,7 @@ for (const colorScheme of ["light", "dark"] as const) {
           }),
         );
         await sendMessage(page, "Hello there!");
+
         await expect(page.getByRole("alert")).toBeVisible();
         await expect(page).toHaveScreenshot(snapshot("error"));
       });

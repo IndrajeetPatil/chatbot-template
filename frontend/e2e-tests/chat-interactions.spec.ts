@@ -13,19 +13,26 @@ test("supports skip navigation and model selection by keyboard", async ({
 }) => {
   await openChat(page);
   await page.keyboard.press("Tab");
+
   await expect(
     page.getByRole("link", { name: "Skip to Message" }),
   ).toBeFocused();
+
   await page.keyboard.press("Enter");
+
   await expect(page.getByRole("textbox")).toBeFocused();
+
   const model = page.getByRole("button", { name: /Select assistant model/u });
   await model.focus();
   await model.press("Enter");
+
   await expect(
     page.getByRole("menuitem", { name: "GPT-6 Astra", exact: true }),
   ).toBeFocused();
+
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
+
   await expect(model).toHaveAccessibleName(/Current model: GPT-5.6 Sol/u);
   await expect(model).toBeFocused();
 });
@@ -36,6 +43,7 @@ test("a suggestion starts a conversation and removes the welcome screen", async 
   await mockChatReply(page, "Let’s break it down.");
   await openChat(page);
   await page.getByRole("button", { name: /Explain a complex idea/u }).click();
+
   await expect(page.getByText("Let’s break it down.")).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Where should we begin?" }),
@@ -51,11 +59,14 @@ test("stopping a pending response restores the composer for a follow-up", async 
   await openChat(page);
   await sendPendingMessage(page);
   await page.getByRole("button", { name: "Stop generating" }).click();
+
   await expect(page.getByRole("textbox")).toBeEnabled();
   await expect(page.getByRole("status")).toHaveCount(0);
+
   await page.unroute(CHAT_API_PATH);
   await mockChatReply(page, "Ready again.");
   await sendMessage(page, "A new question");
+
   await expect(page.getByText("Ready again.")).toBeVisible();
 });
 
@@ -68,8 +79,11 @@ test("preserves multiline text and supports keyboard submission", async ({
   await input.fill("First line");
   await input.press("Enter");
   await input.pressSequentially("Second line");
+
   await expect(input).toHaveValue("First line\nSecond line");
+
   await input.press("Control+Enter");
+
   await expect(page.getByText("Two lines received.")).toBeVisible();
   await expect(
     page.getByText("First line\nSecond line", { exact: true }),
@@ -93,18 +107,25 @@ test("follows replies, preserves reading position, and jumps to the latest messa
       (element) =>
         element.scrollHeight - element.scrollTop - element.clientHeight < 2,
     );
+
   await expect.poll(atBottom).toBe(true);
+
   await conversation.evaluate((element) => {
     element.scrollTop = 0;
   });
+
   await expect(
     page.getByRole("button", { name: "Jump to latest" }),
   ).toBeVisible();
+
   await sendMessage(page, "Tell me more.");
+
   await expect
     .poll(async () => conversation.evaluate((element) => element.scrollTop))
     .toBe(0);
+
   await page.getByRole("button", { name: "Jump to latest" }).click();
+
   await expect.poll(atBottom).toBe(true);
   await expect(
     page.getByRole("button", { name: "Jump to latest" }),
@@ -117,6 +138,7 @@ for (const width of [320, 390]) {
   }) => {
     await page.setViewportSize({ width, height: 844 });
     await openChat(page);
+
     await expect(
       page.getByRole("heading", { name: "Where should we begin?" }),
     ).toBeInViewport();
@@ -139,7 +161,9 @@ test("locks root overscroll and disables conversation overscroll bouncing", asyn
 }) => {
   await openChat(page);
   const conversation = page.getByRole("region", { name: "Chat conversation" });
+
   await expect(conversation).toHaveCSS("overscroll-behavior", "none");
+
   const rootMetrics = await page.evaluate(() => {
     const html = globalThis.getComputedStyle(document.documentElement);
     const body = globalThis.getComputedStyle(document.body);
@@ -150,6 +174,7 @@ test("locks root overscroll and disables conversation overscroll bouncing", asyn
         document.documentElement.scrollHeight > globalThis.innerHeight,
     };
   });
+
   expect(rootMetrics.htmlOverscroll).toBe("none");
   expect(rootMetrics.bodyOverscroll).toBe("none");
   expect(rootMetrics.canScrollWindow).toBe(false);
@@ -163,11 +188,13 @@ test("preserves access to controls through document scrolling at short viewport 
   const canScrollWindow = await page.evaluate(
     () => document.documentElement.scrollHeight > globalThis.innerHeight,
   );
+
   expect(canScrollWindow).toBe(true);
 
   await page.evaluate(() => {
     globalThis.scrollTo(0, document.documentElement.scrollHeight);
   });
+
   await expect(
     page.getByRole("button", { name: /Select assistant model/u }),
   ).toBeInViewport();
@@ -192,5 +219,6 @@ test("excludes conversation content from root scroll height", async ({
     scrollHeight: document.documentElement.scrollHeight,
     innerHeight: globalThis.innerHeight,
   }));
+
   expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.innerHeight);
 });

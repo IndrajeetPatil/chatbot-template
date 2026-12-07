@@ -61,16 +61,19 @@ describe(ControlPanel, () => {
 
   test("regenerate button is enabled when canRegenerate is true and not disabled", () => {
     renderControlPanel({ canRegenerate: true, disabled: false });
+
     expect(screen.getByLabelText("Regenerate response")).not.toBeDisabled();
   });
 
   test("regenerate button is disabled when canRegenerate is false", () => {
     renderControlPanel({ canRegenerate: false });
+
     expect(screen.getByLabelText("Regenerate response")).toBeDisabled();
   });
 
   test("regenerate button is disabled when disabled is true", () => {
     renderControlPanel({ disabled: true });
+
     expect(screen.getByLabelText("Regenerate response")).toBeDisabled();
   });
 
@@ -78,23 +81,27 @@ describe(ControlPanel, () => {
     const onRegenerate = vi.fn<() => void>();
     renderControlPanel({ onRegenerate });
     fireEvent.click(screen.getByLabelText("Regenerate response"));
+
     expect(onRegenerate).toHaveBeenCalledOnce();
   });
 
   test("shows dark mode toggle when system preference is not dark", () => {
     renderControlPanel();
+
     expect(screen.getByLabelText("Switch to dark mode")).toBeInTheDocument();
   });
 
   test("shows light mode toggle when system prefers dark", async () => {
     await emulatePrefersColorScheme("dark");
     renderControlPanel();
+
     expect(screen.getByLabelText("Switch to light mode")).toBeInTheDocument();
   });
 
   test("clicking the toggle switches from light to dark mode", () => {
     renderControlPanel();
     fireEvent.click(screen.getByLabelText("Switch to dark mode"));
+
     expect(screen.getByLabelText("Switch to light mode")).toBeInTheDocument();
   });
 
@@ -102,11 +109,13 @@ describe(ControlPanel, () => {
     await emulatePrefersColorScheme("dark");
     renderControlPanel();
     fireEvent.click(screen.getByLabelText("Switch to light mode"));
+
     expect(screen.getByLabelText("Switch to dark mode")).toBeInTheDocument();
   });
 
   test("disables the composer but keeps stop available while busy", () => {
     renderControlPanel({ disabled: true });
+
     expect(screen.getByRole("textbox")).toBeDisabled();
     expect(
       screen.getByRole("button", { name: "Stop generating" }),

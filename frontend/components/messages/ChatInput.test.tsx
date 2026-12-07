@@ -91,6 +91,7 @@ describe(ChatInput, () => {
     render(<ChatInput onSendMessage={onSendMessageMock} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
+
     expect(screen.getByRole("textbox")).toHaveAttribute("aria-invalid", "true");
 
     fireEvent.change(screen.getByLabelText("Message"), {
@@ -126,6 +127,7 @@ describe(ChatInput, () => {
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Stop generating" }));
+
     expect(onStop).toHaveBeenCalledOnce();
     expect(onSendMessage).not.toHaveBeenCalled();
   });
@@ -144,6 +146,7 @@ describe(ChatInput, () => {
     );
     // Submit events bubble from the field to the enclosing form.
     fireEvent.submit(screen.getByRole("textbox"));
+
     expect(onSendMessage).not.toHaveBeenCalled();
     expect(screen.getByRole("textbox")).toHaveValue("Hello");
   });
@@ -159,6 +162,7 @@ describe(ChatInput, () => {
       ctrlKey: true,
       isComposing: true,
     });
+
     expect(onSendMessage).not.toHaveBeenCalled();
   });
 });

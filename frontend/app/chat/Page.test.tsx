@@ -33,6 +33,7 @@ beforeEach(() => {
 
 test("connects model, reasoning, send and regeneration to the chat hook", () => {
   render(<Home />);
+
   expect(useChatSetup).toHaveBeenLastCalledWith(
     AssistantModel.ASTRA,
     ReasoningEffort.LOW,
@@ -46,6 +47,7 @@ test("connects model, reasoning, send and regeneration to the chat hook", () => 
     screen.getByRole("button", { name: /Select reasoning effort/u }),
   );
   fireEvent.click(screen.getByRole("menuitem", { name: "High" }));
+
   expect(useChatSetup).toHaveBeenLastCalledWith(
     AssistantModel.SOL,
     ReasoningEffort.HIGH,
@@ -53,13 +55,17 @@ test("connects model, reasoning, send and regeneration to the chat hook", () => 
 
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "Hello" } });
   fireEvent.click(screen.getByRole("button", { name: "Send" }));
+
   expect(send).toHaveBeenCalledWith("Hello");
+
   fireEvent.click(screen.getByRole("button", { name: "Regenerate response" }));
+
   expect(regenerate).toHaveBeenCalledExactlyOnceWith();
 });
 
 test("exposes navigation landmarks and connects the skip link to the composer", () => {
   render(<Home />);
+
   expect(screen.getByRole("main")).toBeInTheDocument();
   expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
   expect(screen.getByRole("link")).toHaveAttribute(
@@ -74,5 +80,6 @@ test("starts a conversation from a suggested prompt", () => {
   fireEvent.click(
     screen.getByRole("button", { name: /Explain a complex idea/u }),
   );
+
   expect(send).toHaveBeenCalledWith("Explain a complex idea in simple terms.");
 });

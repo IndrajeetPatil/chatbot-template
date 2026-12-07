@@ -44,6 +44,7 @@ async function expectNoViolations(page: Page): Promise<void> {
     .options(AXE_OPTIONS)
     .withTags(AXE_TAGS)
     .analyze();
+
   expect(
     violations.map(({ id, impact, nodes }) => ({
       id,
@@ -59,6 +60,7 @@ const STATES: Record<string, (page: Page) => Promise<void>> = {
   },
   validation: async (page) => {
     await page.getByRole("button", { name: "Send", exact: true }).click();
+
     await expect(page.getByRole("textbox")).toHaveAttribute(
       "aria-invalid",
       "true",
@@ -66,17 +68,20 @@ const STATES: Record<string, (page: Page) => Promise<void>> = {
   },
   "model menu": async (page) => {
     await page.getByRole("button", { name: /Select assistant model/u }).click();
+
     await expect(page.getByRole("menu")).toBeVisible();
   },
   "reasoning menu": async (page) => {
     await page
       .getByRole("button", { name: /Select reasoning effort/u })
       .click();
+
     await expect(page.getByRole("menu")).toBeVisible();
   },
   "markdown conversation": async (page) => {
     await mockChatReply(page, MARKDOWN_REPLY);
     await sendMessage(page, "Show me a short code example.");
+
     await expect(page.locator(".katex-display")).toBeVisible();
   },
   "pending response": async (page) => {
@@ -91,6 +96,7 @@ const STATES: Record<string, (page: Page) => Promise<void>> = {
       }),
     );
     await sendMessage(page, "Hello there!");
+
     await expect(page.getByRole("alert")).toBeVisible();
   },
 };

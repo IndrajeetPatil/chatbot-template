@@ -25,7 +25,7 @@ types_or = ["python", "pyi", "jupyter", "markdown"]
 
 [[repos]]
 repo = "https://github.com/astral-sh/ty-pre-commit"
-rev = "3d5db9d8520eed06d2717bd6f5d9bc1383faddb2" # frozen: v0.0.114
+rev = "215bb92118226d035c9249075d1fe9808f8482f2" # frozen: v1.2.0
 
 [[repos.hooks]]
 id = "ty"
@@ -33,7 +33,7 @@ args = ["--directory=backend", "--isolated"]
 
 [[repos]]
 repo = "https://github.com/Apakottur/unref-pre-commit"
-rev = "de75f23937bcd547cc81dba4a4731c1163f2ce3e" # frozen: v0.6.2
+rev = "6500ade51fb317d0d2b5c2b40ec15b1ef3918b6f" # frozen: v0.6.5
 
 [[repos.hooks]]
 id = "unref"
@@ -41,14 +41,14 @@ args = ["--config=backend/pyproject.toml", "backend"]
 
 [[repos]]
 repo = "https://github.com/rvben/rumdl-pre-commit"
-rev = "bbae6c7d03f733058116f922c835a7fd500ce30a" # frozen: v0.3.10
+rev = "10e90d8bc9f1e08f45b243a79d7340e6d8df4020" # frozen: v0.3.11
 
 [[repos.hooks]]
 id = "rumdl"
 
 [[repos]]
 repo = "https://github.com/crate-ci/typos"
-rev = "276087d9a4f06398b3e04825487805e2d7375888" # frozen: v1.52.2
+rev = "530a344fe896d73d3051f14d9985d10463c95fba" # frozen: v1.53.0
 
 # Report rather than silently rewrite; a typo fix is a human decision.
 [[repos.hooks]]
@@ -80,8 +80,8 @@ name = "commitlint"
 language = "node"
 entry = "commitlint --config commitlint.config.mjs --edit"
 additional_dependencies = [
-  "@commitlint/cli@21.0.2",
-  "@commitlint/config-conventional@21.0.2",
+  "@commitlint/cli@21.3.0",
+  "@commitlint/config-conventional@21.3.0",
 ]
 stages = ["commit-msg"]
 
