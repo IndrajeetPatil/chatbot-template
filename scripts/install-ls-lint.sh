@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Install the pinned ls-lint binary into /usr/local/bin after verifying its
-# release checksum. Shared by the devcontainer and the QA and prek workflows.
+# release checksum. Shared by the QA and prek workflows.
 LS_LINT_VERSION=2.3.2
 
 case "$(uname -s)-$(uname -m)" in

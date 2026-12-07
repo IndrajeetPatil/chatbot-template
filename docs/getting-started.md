@@ -27,12 +27,12 @@ container, which installs the toolchain for you.
   [tooling requirements](development.md#file-naming).
 - `make qa` checks links with lychee. Install it with
   `bash scripts/install-lychee.sh` (Linux, pinned and checksum-verified) or
-  `brew install lychee` (macOS); the development container already has it.
+  `brew install lychee` (macOS).
 - Brotli, which Locust needs through `geventhttpclient`, publishes no CPython 3.15
   wheels yet, so `make setup` builds it from source
   ([google/brotli#1583](https://github.com/google/brotli/pull/1583)). Install a
   C compiler first: Xcode Command Line Tools on macOS, or `build-essential` on
-  Debian and Ubuntu. The development container and CI runners already have one.
+  Debian and Ubuntu. CI runners already have one.
 
 ## Setup and configuration
 

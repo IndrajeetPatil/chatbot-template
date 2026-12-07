@@ -1,5 +1,7 @@
-# Every rule from @projectwallace/stylelint-plugin's `recommended` preset runs
-# as an error: each threshold below replaces the preset's warning-level entry.
+# `stylelint-config-recommended` catches CSS mistakes such as unknown
+# properties, duplicates, and invalid values. Every rule from
+# @projectwallace/stylelint-plugin's `recommended` preset runs as an error: each
+# threshold below replaces the preset's warning-level entry.
 # Thresholds sit at the values the stylesheets measure today, so any regression
 # fails. Tighten a threshold when a change improves it; never loosen one to get
 # green.
@@ -10,6 +12,7 @@
 # the app shell, `markdown.css` with the lazy markdown renderer), so each is
 # measured on its own.
 extends:
+  - stylelint-config-recommended
   - "@projectwallace/stylelint-plugin/configs/recommended"
 
 rules:
@@ -127,10 +130,10 @@ overrides:
       "projectwallace/max-declarations": 22
       "projectwallace/max-lines-of-code": 33
       "projectwallace/max-selector-complexity": 2
-      "projectwallace/max-file-size": 1443
+      "projectwallace/max-file-size": 981
       "projectwallace/max-embedded-content-size": 1
-      "projectwallace/max-comment-size": 525
-      "projectwallace/max-comments": 5
+      "projectwallace/max-comment-size": 83
+      "projectwallace/max-comments": 1
       "projectwallace/max-average-selectors-per-rule": 2
       "projectwallace/max-average-declarations-per-rule": 3
       "projectwallace/max-average-selector-complexity": 2

@@ -28,7 +28,7 @@ see [getting started](getting-started.md) for service selection and configuratio
 | `make qa`                                        | Format, lint, spelling, workflows, links, types, dead code, schema, coverage, mutants, and audits |
 | `make qa-backend` / `make qa-frontend`           | Checks for one service, including its dependency audit                                            |
 | `make deadcode` / `make backend-deadcode`        | Backend dead-code checks with unref                                                               |
-| `make format` / `make lint`                      | Ruff, Oxfmt, rumdl / ls-lint, Ruff, Oxlint, Biome and Stylelint (CSS), rumdl, typos, actionlint   |
+| `make format` / `make lint`                      | Ruff, Oxfmt, rumdl / ls-lint, Ruff, Oxlint, Stylelint (CSS), rumdl, typos, actionlint             |
 | `make type-check` / `make type-coverage`         | Static types / 100% type coverage                                                                 |
 | `make test`                                      | Backend and frontend unit tests with coverage                                                     |
 | `make backend-snapshot-update`                   | Rewrite backend inline snapshots for review                                                       |
@@ -36,7 +36,7 @@ see [getting started](getting-started.md) for service selection and configuratio
 | `make backend-benchmark`                         | Backend CodSpeed benchmarks; correctness only outside CI                                          |
 | `make backend-validate-api-schema`               | Generate and validate OpenAPI without credentials                                                 |
 | `make backend-load-test`                         | Start the backend and Locust against it                                                           |
-| `make fallow` / `make frontend-css-lint`         | Frontend codebase analysis / CSS rules and budgets with Biome and Stylelint                       |
+| `make fallow` / `make frontend-css-lint`         | Frontend codebase analysis / CSS rules and budgets with Stylelint                                 |
 | `make accessibility-audit`                       | Build and run the axe-core audit                                                                  |
 | `make lighthouse`                                | Build and run Lighthouse CI                                                                       |
 | `make e2e-test` / `make e2e-test-docker`         | Local browser behavior / pinned visual renderer                                                   |
@@ -138,7 +138,7 @@ make qa
 | Toolchain                | Vite+ (Vite, Rolldown, Vitest, Oxlint, Oxfmt)            | uv                   |
 | Package manager          | pnpm, provisioned by Vite+                               | uv                   |
 | Formatter                | Oxfmt                                                    | Ruff                 |
-| Linter                   | Oxlint (type-aware); Biome and Stylelint for CSS only    | Ruff                 |
+| Linter                   | Oxlint (type-aware); Stylelint for CSS only              | Ruff                 |
 | Import sorter            | Oxfmt                                                    | Ruff                 |
 | Type checker             | TypeScript (`vp check`)                                  | ty                   |
 | Type annotation coverage | type-coverage                                            | pyrefly              |
@@ -199,8 +199,7 @@ make qa
   instead: `no-restricted-imports` requires Vite+ imports over `vite` and
   `vitest`, `no-restricted-properties` bans HTML-parsing DOM sinks, and
   `id-denylist` bans `dangerouslySetInnerHTML` keys in forwarded props objects.
-- Biome and Stylelint remain only because Oxlint cannot lint CSS; Oxfmt formats
-  CSS.
+- Stylelint remains only because Oxlint cannot lint CSS; Oxfmt formats CSS.
 - The React plugin uses `oxc-transform-react` through `react({ compiler: true })`
   for native automatic memoization, without Babel. This compiler is experimental;
   keep production browser and visual tests when changing it. Unit tests disable
@@ -301,7 +300,7 @@ package schema to match the lockfile.
 | Duplication              | Strict mode; minimum 50 tokens and 4 lines; built-in generated/test/mock exclusions retained                                                                                         |
 | Health and complexity    | Cyclomatic and cognitive complexity each ≤5, CRAP score <15.0, unit size ≤60 lines, file length ≤500 lines, and project health score ≥90                                             |
 | Execution                | `doctor` readiness check, combined analysis with `--fail-on-issues`, and health score gate with `--min-score 90`; fails on parse errors; standalone `make fallow`, also in QA suites |
-| CSS                      | Fallow ignores CSS; [CSS budgets](#css-budgets-with-stylelint) and accessibility are separate gates                                                                                  |
+| CSS                      | Fallow ignores CSS; [CSS budgets](#css-linting-and-budgets-with-stylelint) and accessibility are separate gates                                                                      |
 
 - Discover the runtime entry (`src/main.tsx`), package scripts, and test/tool
   entry points through built-in plugins. Do not add QA scripts as runtime entries.
@@ -310,12 +309,15 @@ package schema to match the lockfile.
   mock paths need no exemptions.
 - No blanket test exclusions or disabling unresolved-import checks.
 
-## CSS budgets with Stylelint
+## CSS linting and budgets with Stylelint
 
-`make frontend-css-lint` (part of `make lint` and `make qa`) runs Biome and then
-Stylelint over `frontend/app/**/*.css` with
+`make frontend-css-lint` (part of `make lint` and `make qa`) runs Stylelint
+over `frontend/app/**/*.css` with
 [`frontend/.stylelintrc.yaml`](../frontend/.stylelintrc.yaml). The config
-enables every rule in the
+extends
+[`stylelint-config-recommended`](https://github.com/stylelint/stylelint-config-recommended)
+for correctness (unknown properties, duplicates, invalid values) and enables
+every rule in the
 [`@projectwallace/stylelint-plugin`](https://github.com/projectwallace/stylelint-plugin)
 `recommended` preset as an error, including Stylelint's own
 `max-nesting-depth` and `selector-max-specificity`.
@@ -392,14 +394,14 @@ Never rely on CI reporter exit codes alone.
 - Naming runs across the whole repository in `make lint`, all QA suites, and the
   pre-commit hook, including when only naming rules change.
 
-| Hook task            | Command / requirement                                                                                                                                                               |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Install hooks        | `prek install`                                                                                                                                                                      |
-| Naming only          | `make file-naming` or `prek run ls-lint --all-files`                                                                                                                                |
-| All pre-commit hooks | `make hooks`                                                                                                                                                                        |
-| PATH                 | Both `make` and `ls-lint` must be available                                                                                                                                         |
-| Installing ls-lint   | Devcontainer and QA/prek CI use checksum-verified 2.3.2; elsewhere follow the [versioned instructions](https://ls-lint.org/2.3/getting-started/installation.html) and verify SHA256 |
-| Commit messages      | Conventional commits; lowercase or uppercase types accepted (`feat`, `FEAT`)                                                                                                        |
+| Hook task            | Command / requirement                                                                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Install hooks        | `prek install`                                                                                                                                                      |
+| Naming only          | `make file-naming` or `prek run ls-lint --all-files`                                                                                                                |
+| All pre-commit hooks | `make hooks`                                                                                                                                                        |
+| PATH                 | Both `make` and `ls-lint` must be available                                                                                                                         |
+| Installing ls-lint   | QA/prek CI uses checksum-verified 2.3.2; elsewhere follow the [versioned instructions](https://ls-lint.org/2.3/getting-started/installation.html) and verify SHA256 |
+| Commit messages      | Conventional commits; lowercase or uppercase types accepted (`feat`, `FEAT`)                                                                                        |
 
 ## Maintenance constraints
 

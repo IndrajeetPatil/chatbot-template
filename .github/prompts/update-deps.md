@@ -65,11 +65,10 @@ turn a rule off in `frontend/vite.config.ts` only with a comment explaining why
 it). Run `make format` so formatter changes land in the same PR.
 
 Vite+ provisions pnpm from `frontend/package.json` (`packageManager`) and Node.js
-from `frontend/.node-version`, locally, in CI, in the devcontainer, and in the
-Docker builder. If either version changes, update only that canonical
-declaration. Do not add hard-coded pnpm or Node versions to workflow files, and
-do not reintroduce `actions/setup-node`, Corepack, or a Node devcontainer
-feature.
+from `frontend/.node-version`, locally, in CI, and in the Docker builder. If
+either version changes, update only that canonical declaration. Do not add
+hard-coded pnpm or Node versions to workflow files, and do not reintroduce
+`actions/setup-node` or Corepack.
 
 If the Python version changes, update every backend runtime declaration together:
 
@@ -85,11 +84,9 @@ If the uv version changes, update the canonical declaration in:
 
 - `backend/pyproject.toml` (`[tool.uv]` `required-version`)
 - `backend/Dockerfile` (update the `uv` image tag and its `@sha256:` digest)
-- `.devcontainer/post-create.sh` (update the `uv-installer.sh` SHA checksum)
 
 The GitHub workflows read uv from `backend/pyproject.toml` via
-`astral-sh/setup-uv`'s `working-directory` input, and `.devcontainer/post-create.sh`
-derives the installed uv version from the same field. Do not mirror that version
+`astral-sh/setup-uv`'s `working-directory` input. Do not mirror that version
 into workflow files.
 
 Refresh the pinned Docker base image digests even when the image tag does not
@@ -100,14 +97,9 @@ maintainers under the same tag are only picked up when the digest is re-pinned.
 For each pinned image (`python:<version>-slim-trixie`,
 `ghcr.io/astral-sh/uv:<version>`, `ghcr.io/voidzero-dev/vite-plus:<version>`,
 `debian:trixie-slim`), pull the current tag and update the `@sha256:` digest to
-the latest published one, keeping the human readable tag intact. Do the same for
-the devcontainer: re-pin the `mcr.microsoft.com/devcontainers/base` image digest
-in `.devcontainer/devcontainer.json`, and bump the `docker-in-docker` feature's
-major version there when a new one supports the base image's Ubuntu release
-(`devcontainer-lock.json` is gitignored, so the feature tracks its major
-version). This is the mechanism that clears OS-package CVEs (e.g. `perl-base`,
-`zlib`, `libsqlite3`) from the Trivy scan, so do it before reconciling
-`.trivyignore.yaml` below.
+the latest published one, keeping the human readable tag intact. This is the
+mechanism that clears OS-package CVEs (e.g. `perl-base`, `zlib`, `libsqlite3`)
+from the Trivy scan, so do it before reconciling `.trivyignore.yaml` below.
 
 For any other third-party tools updated (e.g., Trivy in
 `.github/workflows/docker-compose.yml`), ensure their downloaded scripts or
