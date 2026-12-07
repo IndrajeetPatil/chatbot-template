@@ -22,6 +22,7 @@ test.each(["light", "dark"] as const)(
       />,
       { mode },
     );
+
     expect(screen.getAllByRole("button")).toHaveLength(1);
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -36,7 +37,9 @@ test("announces loading and request failures", () => {
       error={undefined}
     />,
   );
+
   expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
+
   rerender(
     <MessageList
       messages={[]}
@@ -44,6 +47,7 @@ test("announces loading and request failures", () => {
       error={new Error("Network error")}
     />,
   );
+
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
   expect(screen.getByRole("alert")).toBeVisible();
 });
@@ -84,6 +88,7 @@ test("filters non-text parts and joins text parts in order", async () => {
       error={undefined}
     />,
   );
+
   // This is a data contract, not a comparison of product copy.
   await expect(screen.findByText("First second")).resolves.toBeVisible();
   expect(warn).toHaveBeenCalledExactlyOnceWith(

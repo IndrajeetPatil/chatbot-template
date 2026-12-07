@@ -233,7 +233,7 @@ The frontend uses [Vitest 5](https://vitest.dev/blog/vitest-5.html), bundled by
 Vite+, with the matching V8 coverage provider. Unit tests run in real Chromium
 through Vitest browser mode (`vite-plus/test/browser-playwright`), so layout,
 storage, and clipboard behave as they do for users; tests import from
-`vite-plus/test`. `@fast-check/vitest` 0.5 retains the property tests. Spies and
+`vite-plus/test`. `@fast-check/vitest` 0.6 retains the property tests. Spies and
 global stubs are restored before each test, the coverage thresholds above apply,
 and coverage artifacts stay in `frontend/coverage/` for CI uploads.
 
@@ -369,7 +369,7 @@ Never rely on CI reporter exit codes alone.
 
 ## File naming
 
-[ls-lint 2.3.1](https://ls-lint.org/2.3/configuration/the-basics.html) enforces
+[ls-lint 2.3.2](https://ls-lint.org/2.3/configuration/the-basics.html) enforces
 [.ls-lint.yml](../.ls-lint.yml). Directory overrides replace inherited rules.
 
 | Layer                                                     | Convention                            | Example                                          |
@@ -398,7 +398,7 @@ Never rely on CI reporter exit codes alone.
 | Naming only          | `make file-naming` or `prek run ls-lint --all-files`                                                                                                                                |
 | All pre-commit hooks | `make hooks`                                                                                                                                                                        |
 | PATH                 | Both `make` and `ls-lint` must be available                                                                                                                                         |
-| Installing ls-lint   | Devcontainer and QA/prek CI use checksum-verified 2.3.1; elsewhere follow the [versioned instructions](https://ls-lint.org/2.3/getting-started/installation.html) and verify SHA256 |
+| Installing ls-lint   | Devcontainer and QA/prek CI use checksum-verified 2.3.2; elsewhere follow the [versioned instructions](https://ls-lint.org/2.3/getting-started/installation.html) and verify SHA256 |
 | Commit messages      | Conventional commits; lowercase or uppercase types accepted (`feat`, `FEAT`)                                                                                                        |
 
 ## Maintenance constraints

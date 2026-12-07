@@ -32,12 +32,14 @@ for (const model of Object.values(AssistantModel)) {
       const expectedResponse = "Test received! How can I assist you today?";
       await page.route(CHAT_API_PATH, async (route) => {
         const body = ChatBodySchema.parse(route.request().postDataJSON());
+
         expect(body.model).toBe(model);
         expect(body.reasoning_effort).toBe(effort);
         expect(body).not.toHaveProperty("temperature");
         expect(body.messages.at(-1)?.parts).toEqual([
           { type: "text", text: "test message" },
         ]);
+
         await route.fulfill({
           body: expectedResponse,
           contentType: "text/plain; charset=utf-8",
@@ -65,6 +67,7 @@ for (const model of Object.values(AssistantModel)) {
         })
         .click();
       await sendMessage(page, "test message");
+
       await expect(
         page.getByRole("button", { name: "Copy entire message" }),
       ).toHaveCount(1);
@@ -79,8 +82,10 @@ test("follow-up and regeneration send text-only conversation history", async ({
   await page.route(CHAT_API_PATH, async (route) => {
     const body = ChatBodySchema.parse(route.request().postDataJSON());
     requests.push(body);
+
     expect(body.model).toBe(AssistantModel.ASTRA);
     expect(body.reasoning_effort).toBe(ReasoningEffort.LOW);
+
     for (const message of body.messages) {
       expect(message.parts.every((part) => part.type === "text")).toBe(true);
     }
@@ -94,6 +99,7 @@ test("follow-up and regeneration send text-only conversation history", async ({
   await openChat(page);
   await sendMessage(page, "First question");
   await sendMessage(page, "Follow-up");
+
   await expect(
     page.getByRole("button", { name: "Copy entire message" }),
   ).toHaveCount(2);
@@ -102,9 +108,11 @@ test("follow-up and regeneration send text-only conversation history", async ({
     { role: "assistant", parts: [{ type: "text", text: "Response 1" }] },
     { role: "user", parts: [{ type: "text", text: "Follow-up" }] },
   ]);
+
   const response = page.waitForResponse(CHAT_API_PATH);
   await page.getByRole("button", { name: "Regenerate response" }).click();
   await response;
+
   await expect(page.getByRole("textbox")).toBeEnabled();
   await expect(page.getByRole("status")).toHaveCount(0);
   await expect(

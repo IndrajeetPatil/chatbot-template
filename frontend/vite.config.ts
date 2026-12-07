@@ -49,7 +49,7 @@ const TEST_FILES = ["**/*.test.{ts,tsx}", "vitest.setup.ts"];
 
 export default defineConfig({
   // Static checks do not need to initialize the React build plugin.
-  plugins: lazyPlugins(() => [react({ compiler: !isTest })]) ?? [],
+  plugins: lazyPlugins(() => [react({ compiler: !isTest })]),
   run: {
     tasks: {
       // Fixing source files must always execute, even with `vp run --cache`.

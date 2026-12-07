@@ -76,6 +76,7 @@ test("follows resized content and disconnects when unmounted", async () => {
     expect(viewport.scrollTop).toBe(1600 - VIEWPORT_HEIGHT);
   });
   unmount();
+
   expect(disconnect).toHaveBeenCalledExactlyOnceWith();
 });
 
@@ -91,8 +92,11 @@ test("preserves reading position until the reader jumps back to the latest reply
     rerender(<Conversation contentHeight={1600} />);
     await settleFrames();
   });
+
   expect(viewport.scrollTop).toBe(200);
+
   fireEvent.click(jumpButton);
+
   expect(viewport.scrollTop).toBe(1600 - VIEWPORT_HEIGHT);
   expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });
@@ -100,7 +104,9 @@ test("preserves reading position until the reader jumps back to the latest reply
 test("resumes following when the reader scrolls near the bottom", async () => {
   const { viewport, rerender } = await openConversation();
   viewport.scrollTop = 200;
+
   await expect(screen.findByRole("button")).resolves.toBeInTheDocument();
+
   viewport.scrollTop = 1000 - VIEWPORT_HEIGHT - 10;
   await waitFor(() => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();

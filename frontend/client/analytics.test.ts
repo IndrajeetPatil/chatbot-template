@@ -17,6 +17,7 @@ describe(initializeAnalytics, () => {
     "does not initialize tracking on local hostname %s",
     (hostname) => {
       initializeAnalytics(hostname);
+
       expect(
         document.querySelector("script[src*='googletagmanager']"),
       ).toBeNull();
@@ -31,6 +32,7 @@ describe(initializeAnalytics, () => {
     const script = document.querySelector<HTMLScriptElement>(
       "script[src*='googletagmanager']",
     );
+
     expect(script).not.toBeNull();
     expect(script?.src).toBe(
       "https://www.googletagmanager.com/gtag/js?id=G-3BQ49J7KYH",
@@ -43,12 +45,14 @@ describe(initializeAnalytics, () => {
   test("gtag dispatches events into dataLayer", () => {
     initializeAnalytics("chat.example.com");
     globalThis.window.gtag("event", "custom_event", { value: 42 });
+
     expect(globalThis.window.dataLayer.length).toBeGreaterThanOrEqual(3);
   });
 
   test("defaults to global location hostname", () => {
     // In Chromium Vitest runner, the default page is on localhost/127.0.0.1
     initializeAnalytics();
+
     expect(
       document.querySelector("script[src*='googletagmanager']"),
     ).toBeNull();

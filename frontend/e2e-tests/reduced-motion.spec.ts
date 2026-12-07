@@ -10,7 +10,9 @@ test("honors reduced motion for the loading indicator and controls", async ({
   await openChat(page);
   await sendPendingMessage(page);
   const responseStatus = page.getByRole("status");
+
   await expect(responseStatus).toHaveText("Generating…");
+
   const runningAnimations = async () =>
     responseStatus.evaluate(
       (element) =>
@@ -31,6 +33,7 @@ test("honors reduced motion for the loading indicator and controls", async ({
   await expect.poll(transitionDuration).toBeGreaterThan(0);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
+
   await expect.poll(runningAnimations).toBe(0);
   await expect.poll(transitionDuration).toBeLessThanOrEqual(0.00001);
   await expect(responseStatus).toHaveText("Generating…");

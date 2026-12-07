@@ -91,7 +91,9 @@ describe(useChatSetup, () => {
     await act(async () => result.current.handleSendMessage("hello"));
 
     expect(fetchSpy).toHaveBeenCalledOnce();
+
     const { url, init, body } = requestTo(fetchSpy);
+
     expect(url).toBe("/api/v1/chat");
     expect(init?.method).toBe("POST");
     expect(body).toStrictEqual({
@@ -99,9 +101,11 @@ describe(useChatSetup, () => {
       reasoning_effort: ReasoningEffort.MEDIUM,
       messages: [GREETING, USER_HELLO],
     });
+
     await waitFor(() => {
       expect(lastMessageText(result.current.messages)).toBe("Hello!");
     });
+
     expect(result.current).toMatchObject({ hasUserMessage: true });
   });
 
@@ -125,10 +129,12 @@ describe(useChatSetup, () => {
     await waitFor(() => {
       expect(lastMessageText(result.current.messages)).toBe("Hel");
     });
+
     expect(result.current).toMatchObject({ assistantIsLoading: true });
 
     await reply.close();
     await act(async () => sending);
+
     expect(result.current).toMatchObject({ assistantIsLoading: false });
   });
 
@@ -202,9 +208,11 @@ describe(useChatSetup, () => {
       reasoning_effort: ReasoningEffort.HIGH,
       messages: [GREETING, USER_HELLO],
     });
+
     await waitFor(() => {
       expect(lastMessageText(result.current.messages)).toBe("Second answer");
     });
+
     expect(result.current.messages).toHaveLength(3);
   });
 });

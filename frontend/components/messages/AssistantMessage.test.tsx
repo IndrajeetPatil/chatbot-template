@@ -27,9 +27,12 @@ test.each(["light", "dark"] as const)(
     );
     // Flush the lazy import before querying; appearance is covered by Playwright.
     await act(async () => vi.dynamicImportSettled());
+
     expect(container.querySelectorAll("pre > code")).toHaveLength(2);
+
     fireEvent.click(screen.getByRole("button"));
     fireEvent.click(screen.getByRole("button"));
+
     expect(writeText).toHaveBeenCalledTimes(2);
     expect(writeText).toHaveBeenLastCalledWith(content);
     await expect(screen.findByText("Copied")).resolves.toHaveAttribute(
@@ -50,6 +53,7 @@ test("announces a denied clipboard write instead of claiming success", async () 
     />,
   );
   fireEvent.click(screen.getByRole("button", { name: "Copy entire message" }));
+
   await expect(screen.findByText("Copy failed")).resolves.toHaveAttribute(
     "aria-live",
     "polite",
@@ -68,7 +72,9 @@ test("clears the copy announcement after a short delay", async () => {
   );
   fireEvent.click(screen.getByRole("button", { name: "Copy entire message" }));
   await act(async () => vi.advanceTimersByTimeAsync(0));
+
   expect(screen.getByText("Copied")).toBeInTheDocument();
+
   await act(async () => vi.advanceTimersByTimeAsync(2000));
   vi.useRealTimers();
   await waitFor(() => {
@@ -83,5 +89,6 @@ test("the greeting has no copy action", () => {
       isFirstMessage
     />,
   );
+
   expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });

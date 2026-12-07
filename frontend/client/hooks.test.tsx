@@ -12,6 +12,7 @@ describe(useIsDark, () => {
     const { result } = renderHook(() => useIsDark(), {
       wrapper: makeThemeWrapper(mode),
     });
+
     expect(result.current).toBe(expected);
   });
 });
