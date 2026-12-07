@@ -53,7 +53,7 @@ export default defineConfig({
   run: {
     tasks: {
       // Fixing source files must always execute, even with `vp run --cache`.
-      // Lint warnings fail the check like errors, matching Biome CSS lint.
+      // Lint warnings fail the check like errors.
       // Every check runs, so one pass reports all format, lint, and type errors.
       check: {
         command: "vp check --deny-warnings --continue-on-error",
@@ -151,7 +151,6 @@ export default defineConfig({
     setupFiles: ["./vitest.setup.ts"],
   },
   fmt: {
-    // Match the Biome style this project used before Vite+.
     printWidth: 80,
     // Favour one entry per line with a trailing comma, so additions and
     // removals touch a single line. Oxfmt has no option that forces every
