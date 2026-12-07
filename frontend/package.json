@@ -43,11 +43,11 @@
     "@vitest/coverage-v8": "catalog:",
     "fallow": "^3.54.0",
     "http-status-codes": "^2.3.0",
-    "oxc-transform-react": "0.156.0",
+    "oxc-transform-react": "0.158.0",
     "playwright": "^1.65.2",
     "stylelint": "^18.2.0",
     "type-coverage": "^2.31.2",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:"
