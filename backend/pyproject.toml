@@ -132,9 +132,6 @@ max-statements = 20
 preview = true
 docstring-code-format = true
 
-[tool.ty.src]
-exclude = [".venv", "build", "dist"]
-
 [tool.ty.environment]
 python-version = "3.15"
 
