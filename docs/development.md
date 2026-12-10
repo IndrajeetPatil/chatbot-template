@@ -133,45 +133,45 @@ make qa
 | Accessibility audit      | No axe-core violations (WCAG 2.0–2.2 A/AA, best practices) per UI state, theme, and layout                                            |
 | Manual UI review         | [Vercel Web Interface Guidelines](https://vercel.com/design/guidelines); automated checks do not prove full compliance                |
 
-| Step                     | Frontend                                                 | Backend              |
-| ------------------------ | -------------------------------------------------------- | -------------------- |
-| Toolchain                | Vite+ (Vite, Rolldown, Vitest, Oxlint, Oxfmt)            | uv                   |
-| Package manager          | pnpm, provisioned by Vite+                               | uv                   |
-| Formatter                | Oxfmt                                                    | Ruff                 |
-| Linter                   | Oxlint (type-aware); Stylelint for CSS only              | Ruff                 |
-| Import sorter            | Oxfmt                                                    | Ruff                 |
-| Type checker             | TypeScript (`vp check`)                                  | ty                   |
-| Type annotation coverage | type-coverage                                            | pyrefly              |
-| Security linting         | Oxlint (`react/no-danger`, `id-denylist`, DOM sink bans) | \-                   |
-| Codebase analysis        | Fallow                                                   | unref                |
-| CSS code quality         | Stylelint with @projectwallace/stylelint-plugin          | \-                   |
-| Accessibility audit      | @axe-core/playwright (WCAG A/AA, best practices)         | \-                   |
-| Markdown linting         | rumdl                                                    | rumdl                |
-| File naming              | ls-lint                                                  | ls-lint              |
-| Pre-commit hooks         | prek                                                     | prek                 |
-| Commit message linting   | commitlint                                               | commitlint           |
-| IaC / workflow scan      | Checkov                                                  | Checkov              |
-| Secret scanning          | Gitleaks                                                 | Gitleaks             |
-| GitHub Actions audit     | zizmor (every action pinned to a commit SHA)             | zizmor               |
-| GitHub Actions lint      | actionlint                                               | actionlint           |
-| Spell checking           | typos                                                    | typos                |
-| Link checking            | lychee                                                   | lychee               |
-| Container vuln scan      | Trivy                                                    | Trivy                |
-| Unit testing             | Vitest browser mode (Chromium)                           | pytest               |
-| Microbenchmarks          | \-                                                       | pytest-codspeed      |
-| Mutation testing         | \-                                                       | mutmut               |
-| Property-based testing   | fast-check                                               | Hypothesis           |
-| Snapshot testing         | Playwright visual baselines                              | inline-snapshot      |
-| Code coverage            | Vitest                                                   | coverage.py          |
-| Coverage floor           | 90% statements/functions/lines; 75% branches             | 100%                 |
-| Load testing             | \-                                                       | locust               |
-| End-to-end testing       | Playwright                                               | \-                   |
-| Dependency audit         | pnpm audit (`vp pm audit`)                               | `uv audit`, `deptry` |
-| Performance / a11y       | Lighthouse CI, axe-core                                  | \-                   |
-| API client               | Vercel AI SDK                                            | openai               |
-| API server               | \-                                                       | FastAPI              |
-| UI toolkit               | Material UI                                              | \-                   |
-| Logger                   | \-                                                       | loguru               |
+| Step                     | Frontend                                                 | Backend                 |
+| ------------------------ | -------------------------------------------------------- | ----------------------- |
+| Toolchain                | Vite+ (Vite, Rolldown, Vitest, Oxlint, Oxfmt)            | uv                      |
+| Package manager          | pnpm, provisioned by Vite+                               | uv                      |
+| Formatter                | Oxfmt                                                    | Ruff                    |
+| Linter                   | Oxlint (type-aware); Stylelint for CSS only              | Ruff                    |
+| Import sorter            | Oxfmt                                                    | Ruff                    |
+| Type checker             | TypeScript (`vp check`)                                  | ty                      |
+| Type annotation coverage | type-coverage                                            | pyrefly                 |
+| Security linting         | Oxlint (`react/no-danger`, `id-denylist`, DOM sink bans) | \-                      |
+| Codebase analysis        | Fallow                                                   | unref                   |
+| CSS code quality         | Stylelint with @projectwallace/stylelint-plugin          | \-                      |
+| Accessibility audit      | @axe-core/playwright (WCAG A/AA, best practices)         | \-                      |
+| Markdown linting         | rumdl                                                    | rumdl                   |
+| File naming              | ls-lint                                                  | ls-lint                 |
+| Pre-commit hooks         | prek                                                     | prek                    |
+| Commit message linting   | conventional-pre-commit                                  | conventional-pre-commit |
+| IaC / workflow scan      | Checkov                                                  | Checkov                 |
+| Secret scanning          | Gitleaks                                                 | Gitleaks                |
+| GitHub Actions audit     | zizmor (every action pinned to a commit SHA)             | zizmor                  |
+| GitHub Actions lint      | actionlint                                               | actionlint              |
+| Spell checking           | typos                                                    | typos                   |
+| Link checking            | lychee                                                   | lychee                  |
+| Container vuln scan      | Trivy                                                    | Trivy                   |
+| Unit testing             | Vitest browser mode (Chromium)                           | pytest                  |
+| Microbenchmarks          | \-                                                       | pytest-codspeed         |
+| Mutation testing         | \-                                                       | mutmut                  |
+| Property-based testing   | fast-check                                               | Hypothesis              |
+| Snapshot testing         | Playwright visual baselines                              | inline-snapshot         |
+| Code coverage            | Vitest                                                   | coverage.py             |
+| Coverage floor           | 90% statements/functions/lines; 75% branches             | 100%                    |
+| Load testing             | \-                                                       | locust                  |
+| End-to-end testing       | Playwright                                               | \-                      |
+| Dependency audit         | pnpm audit (`vp pm audit`)                               | `uv audit`, `deptry`    |
+| Performance / a11y       | Lighthouse CI, axe-core                                  | \-                      |
+| API client               | Vercel AI SDK                                            | openai                  |
+| API server               | \-                                                       | FastAPI                 |
+| UI toolkit               | Material UI                                              | \-                      |
+| Logger                   | \-                                                       | loguru                  |
 
 - [Vite+](https://viteplus.dev) configures linting, formatting, and tests in
   the `lint`, `fmt`, and `test` blocks of
@@ -207,7 +207,7 @@ make qa
 - Browser compatibility uses Vite's default `build.target`; there is no
   Browserslist configuration or legacy transpiler integration.
 - Fallow, type-coverage, Playwright Test, Lighthouse CI, Stylelint, prek,
-  ls-lint, rumdl, and commitlint run outside Vite+.
+  ls-lint, rumdl, and conventional-pre-commit run outside Vite+.
 
 ### Frontend tasks
 
