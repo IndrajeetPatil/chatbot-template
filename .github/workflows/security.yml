@@ -63,6 +63,7 @@ jobs:
         with:
           version: 1.33.1
           inputs: .github/workflows/
+          persona: pedantic
           advanced-security: false
           annotations: true
 
