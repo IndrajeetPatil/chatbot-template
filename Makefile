@@ -99,18 +99,18 @@ file-naming: ## Check file and directory naming conventions with ls-lint
 	@echo "$(COLOR_BLUE_BG)Running file naming checks with ls-lint...$(COLOR_RESET)"
 	ls-lint
 
-commitlint: ## Lint commit message file with commitlint
-	@echo "$(COLOR_BLUE_BG)Running commit message linting with commitlint...$(COLOR_RESET)"
+commitlint: ## Lint commit message file with conventional-pre-commit
+	@echo "$(COLOR_BLUE_BG)Running commit message linting with conventional-pre-commit...$(COLOR_RESET)"
 	@test -n "$(COMMIT_EDITMSG)" || (echo "Set COMMIT_EDITMSG=/path/to/commit-message-file" && exit 2)
-	prek run commitlint --stage commit-msg --commit-msg-filename "$(COMMIT_EDITMSG)"
+	prek run conventional-pre-commit --stage commit-msg --commit-msg-filename "$(COMMIT_EDITMSG)"
 
 markdown-lint: ## Lint Markdown files with rumdl
 	@echo "$(COLOR_BLUE_BG)Running markdown linting with rumdl...$(COLOR_RESET)"
-	uv tool run --from rumdl==0.3.11 rumdl check .
+	uv tool run --from rumdl==0.4.1 rumdl check .
 
 markdown-format: ## Format Markdown files with rumdl
 	@echo "$(COLOR_BLUE_BG)Formatting Markdown with rumdl...$(COLOR_RESET)"
-	uv tool run --from rumdl==0.3.11 rumdl fmt .
+	uv tool run --from rumdl==0.4.1 rumdl fmt .
 
 spell-check: ## Check spelling with typos
 	@echo "$(COLOR_BLUE_BG)Checking spelling with typos...$(COLOR_RESET)"

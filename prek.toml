@@ -1,97 +1,15 @@
-minimum_prek_version = "0.5.11"
+minimum_prek_version = "0.5.12"
 default_install_hook_types = ["pre-commit", "pre-push", "commit-msg"]
 default_stages = ["pre-commit"]
+
+[update]
+freeze = true
 
 [[repos]]
 repo = "meta"
 
 [[repos.hooks]]
-id = "check-hooks-apply"
-
-[[repos.hooks]]
 id = "check-useless-excludes"
-
-[[repos]]
-repo = "https://github.com/astral-sh/ruff-pre-commit"
-rev = "9026c9127e153371d7a78dfcb0c45ae2046a3d10" # frozen: v0.17.6
-
-[[repos.hooks]]
-id = "ruff-check"
-args = ["--fix"]
-
-[[repos.hooks]]
-id = "ruff-format"
-types_or = ["python", "pyi", "jupyter", "markdown"]
-
-[[repos]]
-repo = "https://github.com/astral-sh/ty-pre-commit"
-rev = "215bb92118226d035c9249075d1fe9808f8482f2" # frozen: v1.2.0
-
-[[repos.hooks]]
-id = "ty"
-args = ["--directory=backend", "--isolated"]
-
-[[repos]]
-repo = "https://github.com/Apakottur/unref-pre-commit"
-rev = "6500ade51fb317d0d2b5c2b40ec15b1ef3918b6f" # frozen: v0.6.5
-
-[[repos.hooks]]
-id = "unref"
-args = ["--config=backend/pyproject.toml", "backend"]
-
-[[repos]]
-repo = "https://github.com/rvben/rumdl-pre-commit"
-rev = "10e90d8bc9f1e08f45b243a79d7340e6d8df4020" # frozen: v0.3.11
-
-[[repos.hooks]]
-id = "rumdl"
-
-[[repos]]
-repo = "https://github.com/crate-ci/typos"
-rev = "530a344fe896d73d3051f14d9985d10463c95fba" # frozen: v1.53.0
-
-# Report rather than silently rewrite; a typo fix is a human decision.
-[[repos.hooks]]
-id = "typos"
-args = ["--force-exclude"]
-
-[[repos]]
-repo = "local"
-
-[[repos.hooks]]
-id = "ls-lint"
-name = "file naming (ls-lint)"
-language = "system"
-entry = "make file-naming"
-pass_filenames = false
-always_run = true
-
-# Mirrors pre-commit-hooks' forbid-submodules without a Python environment.
-[[repos.hooks]]
-id = "forbid-submodules"
-name = "forbid submodules"
-language = "fail"
-entry = "submodules are not allowed in this repository:"
-types = ["directory"]
-
-[[repos.hooks]]
-id = "commitlint"
-name = "commitlint"
-language = "node"
-entry = "commitlint --config commitlint.config.mjs --edit"
-additional_dependencies = [
-  "@commitlint/cli@21.3.0",
-  "@commitlint/config-conventional@21.3.0",
-]
-stages = ["commit-msg"]
-
-[[repos.hooks]]
-id = "checkov"
-name = "checkov security scan"
-language = "system"
-entry = "make security-scan"
-pass_filenames = false
-stages = ["pre-push"]
 
 [[repos]]
 repo = "builtin"
@@ -125,6 +43,9 @@ id = "check-shebang-scripts-are-executable"
 id = "check-executables-have-shebangs"
 
 [[repos.hooks]]
+id = "check-symlinks"
+
+[[repos.hooks]]
 id = "destroyed-symlinks"
 
 [[repos.hooks]]
@@ -132,7 +53,9 @@ id = "check-illegal-windows-names"
 
 [[repos.hooks]]
 id = "mixed-line-ending"
-args = ["--fix=lf"]
+
+[[repos.hooks]]
+id = "fix-byte-order-marker"
 
 [[repos.hooks]]
 id = "check-added-large-files"
@@ -142,11 +65,103 @@ args = ["--enforce-all"]
 id = "detect-private-key"
 
 [[repos.hooks]]
-id = "fix-byte-order-marker"
-
-[[repos.hooks]]
 id = "check-vcs-permalinks"
 
 [[repos.hooks]]
+id = "forbid-new-submodules"
+
+[[repos.hooks]]
 id = "no-commit-to-branch"
-args = ["--branch=main"]
+
+[[repos]]
+repo = "https://github.com/compilerla/conventional-pre-commit"
+rev = "33b50eb042bee26eac0ee96ad84aa9c1b4dccdd8" # frozen: v4.5.0
+
+[[repos.hooks]]
+id = "conventional-pre-commit"
+stages = ["commit-msg"]
+args = ["--strict", "--verbose"]
+
+[[repos]]
+repo = "https://github.com/astral-sh/ruff-pre-commit"
+rev = "38633d9dcfcefeec97cfd6ca7d3466f08dd696d4" # frozen: v0.17.7
+
+[[repos.hooks]]
+id = "ruff-check"
+args = ["--fix"]
+
+[[repos.hooks]]
+id = "ruff-format"
+
+[[repos]]
+repo = "https://github.com/astral-sh/ty-pre-commit"
+rev = "215bb92118226d035c9249075d1fe9808f8482f2" # frozen: v1.2.0
+
+[[repos.hooks]]
+id = "ty"
+args = ["--directory=backend", "--isolated"]
+
+[[repos]]
+repo = "https://github.com/Apakottur/unref-pre-commit"
+rev = "f0483260b98161271fd7865bb6c31ae5a58d6272" # frozen: v0.7.1
+
+[[repos.hooks]]
+id = "unref"
+args = ["--config=backend/pyproject.toml", "--show-transitive", "backend"]
+
+[[repos]]
+repo = "https://github.com/rvben/rumdl-pre-commit"
+rev = "0bed07a4161aeba394138efd3aa7ff0eb1e21e99" # frozen: v0.4.1
+
+[[repos.hooks]]
+id = "rumdl-check"
+
+[[repos]]
+repo = "https://github.com/crate-ci/typos"
+rev = "530a344fe896d73d3051f14d9985d10463c95fba" # frozen: v1.53.0
+
+# Report rather than silently rewrite; a typo fix is a human decision.
+[[repos.hooks]]
+id = "typos"
+args = ["--force-exclude"]
+
+[[repos]]
+repo = "https://github.com/gitleaks/gitleaks"
+rev = "83d9cd684c87d95d656c1458ef04895a7f1cbd8e" # frozen: v8.30.1
+
+[[repos.hooks]]
+id = "gitleaks"
+
+[[repos]]
+repo = "https://github.com/rhysd/actionlint"
+rev = "914e7df21a07ef503a81201c76d2b11c789d3fca" # frozen: v1.7.12
+
+[[repos.hooks]]
+id = "actionlint"
+
+[[repos]]
+repo = "https://github.com/zizmorcore/zizmor-pre-commit"
+rev = "c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8" # frozen: v1.33.1
+
+[[repos.hooks]]
+id = "zizmor"
+args = ["--pedantic"]
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "ls-lint"
+name = "file naming (ls-lint)"
+language = "system"
+entry = "make file-naming"
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
+id = "checkov"
+name = "checkov security scan"
+language = "system"
+entry = "make security-scan"
+pass_filenames = false
+stages = ["pre-push"]
