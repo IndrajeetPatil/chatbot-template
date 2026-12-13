@@ -414,8 +414,8 @@ Never rely on CI reporter exit codes alone.
   Do not substitute a local hook.
 - prek CI uses cached hook environments and the upstream hook's uv, with no
   separate uv setup. It installs prek-action's `latest-known` version, the
-  newest in its SHA256 table; CI runs pre-commit, while local commit-msg and
-  pre-push stages remain configured.
+  newest in its SHA256 table; CI runs `pre-commit` in `prek` and `commit-msg`
+  in `Conventional Commits`, while local `pre-push` remains configured.
 - Pin and SHA256-verify downloaded tools; see [security](security.md).
 - Upgrade Vite+ in one change: the `vite-plus` catalog entry in
   `frontend/pnpm-workspace.yaml`, `VP_VERSION` and checksums in

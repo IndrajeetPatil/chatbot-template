@@ -150,6 +150,15 @@ args = ["--pedantic"]
 [[repos]]
 repo = "local"
 
+# Installs the pinned `gh actions-lock` extension when it is missing.
+[[repos.hooks]]
+id = "actions-lock-verify"
+name = "actions.lock matches workflow dependencies"
+language = "system"
+entry = "make actions-lock-verify"
+files = "^\\.github/workflows/"
+pass_filenames = false
+
 [[repos.hooks]]
 id = "ls-lint"
 name = "file naming (ls-lint)"

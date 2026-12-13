@@ -134,7 +134,7 @@ link-check: ## Check repository links with lychee
 	}
 	@token="$${GITHUB_TOKEN:-$$(gh auth token 2>/dev/null || true)}"; \
 	if [ -n "$$token" ]; then export GITHUB_TOKEN="$$token"; fi; \
-	lychee --no-progress .
+	lychee --no-progress --include-fragments --require-https .
 
 ##@ Security
 
