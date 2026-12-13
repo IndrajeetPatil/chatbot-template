@@ -1,8 +1,6 @@
 name: prek
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
 
@@ -10,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 # Force colour in non-TTY Actions logs; retain warnings and errors.
@@ -25,6 +23,7 @@ jobs:
   prek:
     name: prek
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,5 +42,5 @@ jobs:
           prek-version: latest-known
           extra-args: --all-files --stage pre-commit
         env:
-          # CI checks main too; this guard is for local commits only.
-          SKIP: no-commit-to-branch
+          # Read-only token for hooks that call gh, such as actions.lock checks.
+          GH_TOKEN: ${{ github.token }}

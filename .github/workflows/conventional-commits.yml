@@ -1,0 +1,57 @@
+name: Conventional Commits
+
+# Checks every commit on a pull request and its title (the squash subject)
+# against Conventional Commits using the prek.toml hook. `edited` re-checks a
+# corrected title.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conventional-commits-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  commits:
+    name: Conventional Commits
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install prek
+        uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
+        with:
+          prek-version: latest-known
+          install-only: true
+
+      - name: Check commit messages and title
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          message="$RUNNER_TEMP/message"
+          status=0
+          for commit in $(git rev-list --reverse --end-of-options "${BASE_SHA}..${HEAD_SHA}"); do
+            echo "Checking commit $commit"
+            git show --no-patch --format=%B "$commit" > "$message"
+            prek run conventional-pre-commit --stage commit-msg --commit-msg-filename "$message" || status=1
+          done
+
+          echo "Checking pull request title"
+          printf '%s\n' "$PR_TITLE" > "$message"
+          prek run conventional-pre-commit --stage commit-msg --commit-msg-filename "$message" || status=1
+          exit "$status"
