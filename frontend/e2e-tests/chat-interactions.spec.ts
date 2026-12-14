@@ -163,21 +163,14 @@ test("locks root overscroll and disables conversation overscroll bouncing", asyn
   const conversation = page.getByRole("region", { name: "Chat conversation" });
 
   await expect(conversation).toHaveCSS("overscroll-behavior", "none");
+  await expect(page.locator("html")).toHaveCSS("overscroll-behavior", "none");
+  await expect(page.locator("body")).toHaveCSS("overscroll-behavior", "none");
 
-  const rootMetrics = await page.evaluate(() => {
-    const html = globalThis.getComputedStyle(document.documentElement);
-    const body = globalThis.getComputedStyle(document.body);
-    return {
-      htmlOverscroll: html.overscrollBehavior,
-      bodyOverscroll: body.overscrollBehavior,
-      canScrollWindow:
-        document.documentElement.scrollHeight > globalThis.innerHeight,
-    };
-  });
+  const canScrollWindow = await page.evaluate(
+    () => document.documentElement.scrollHeight > globalThis.innerHeight,
+  );
 
-  expect(rootMetrics.htmlOverscroll).toBe("none");
-  expect(rootMetrics.bodyOverscroll).toBe("none");
-  expect(rootMetrics.canScrollWindow).toBe(false);
+  expect(canScrollWindow).toBe(false);
 });
 
 test("preserves access to controls through document scrolling at short viewport heights", async ({

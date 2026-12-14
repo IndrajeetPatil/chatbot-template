@@ -7,7 +7,6 @@ import AssistantMessage from "./AssistantMessage";
 
 afterEach(() => {
   vi.useRealTimers();
-  vi.restoreAllMocks();
 });
 
 test.each(["light", "dark"] as const)(
