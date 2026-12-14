@@ -11,7 +11,7 @@ endif
 include makefiles/backend.mk
 include makefiles/frontend.mk
 
-CHECKOV_VERSION := 3.4.14
+CHECKOV_VERSION := 3.4.15
 TYPOS_VERSION := 1.53.0
 ACTIONLINT_VERSION := 1.7.12.25
 # Pinned by digest to prevent tag drift.
@@ -106,11 +106,11 @@ commitlint: ## Lint commit message file with conventional-pre-commit
 
 markdown-lint: ## Lint Markdown files with rumdl
 	@echo "$(COLOR_BLUE_BG)Running markdown linting with rumdl...$(COLOR_RESET)"
-	uv tool run --from rumdl==0.4.1 rumdl check .
+	uv tool run --from rumdl==0.4.2 rumdl check .
 
 markdown-format: ## Format Markdown files with rumdl
 	@echo "$(COLOR_BLUE_BG)Formatting Markdown with rumdl...$(COLOR_RESET)"
-	uv tool run --from rumdl==0.4.1 rumdl fmt .
+	uv tool run --from rumdl==0.4.2 rumdl fmt .
 
 spell-check: ## Check spelling with typos
 	@echo "$(COLOR_BLUE_BG)Checking spelling with typos...$(COLOR_RESET)"

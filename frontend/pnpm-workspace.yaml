@@ -2,9 +2,9 @@ allowBuilds:
   fallow: true
 minimumReleaseAge: 0
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
   vitest: 5.1.2
-  vite-plus: 1.9.0
+  vite-plus: 1.10.0
   "@vitest/browser-playwright": 5.1.2
   "@vitest/coverage-v8": 5.1.2
 overrides:
@@ -13,14 +13,6 @@ overrides:
   katex: "^0.19.1"
   # type-coverage-core caps minimatch at v10; GHSA-g3hv-75wg-m249 is fixed in 11.0.1.
   minimatch@<11.0.1: "^11.0.1"
-# `vp migrate` (make frontend-toolchain-align) manages the Vite+ entries in
-# `catalog`, `overrides`, `peerDependencyRules`, and `minimumReleaseAgeExclude`,
-# and re-adds any that are removed by hand.
-peerDependencyRules:
-  allowAny:
-    - vitest
-  allowedVersions:
-    vitest: "*"
 minimumReleaseAgeExclude:
   - vite-plus
   - "@voidzero-dev/*"
