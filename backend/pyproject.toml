@@ -30,12 +30,12 @@ dev = [
   "pytest>=9.1.1",
   "ruff>=0.16.9",
   # Match the frozen ty-pre-commit hook in ../prek.toml.
-  "ty==1.2.0",
+  "ty==1.4.0",
   "unref>=0.3.0",
 ]
 
 [tool.uv]
-required-version = "==0.13.13"
+required-version = "==0.13.14"
 
 [tool.uv.audit]
 ignore = []
@@ -72,7 +72,7 @@ ignore = [
   # No copyright headers in this template.
   "CPY",
   # A Returns section is not required in every docstring.
-  "docstring-missing-returns",
+  "missing-docstring-returns-section",
 ]
 
 [tool.ruff.lint.pydocstyle]
@@ -118,10 +118,10 @@ max-statements = 20
   # magic values in assertions are fine
   "magic-value-comparison",
   # parametrized tests naturally have many arguments
-  "too-many-arguments",
-  "too-many-positional-arguments",
+  "too-many-parameters",
+  "too-many-positional-parameters",
   # fixtures used for side effects don't need to be referenced
-  "unused-function-argument",
+  "unused-function-parameter",
   # `== ""` assertions are intentionally explicit
   "compare-to-empty-string",
   # long expected-value strings in parametrize are unavoidable

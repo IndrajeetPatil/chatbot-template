@@ -333,7 +333,7 @@ every rule in the
 
 `make lighthouse` builds the frontend quietly with `vp build --logLevel warn`
 and runs [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci)
-(`@lhci/cli` 0.16.1) against the app five times with Lighthouse's default
+(`@lhci/cli` 0.17.0) against the app five times with Lighthouse's default
 mobile throttling. The self-contained `Lighthouse` workflow runs on every pull
 request and manual dispatch, auditing only the main app page. Assertions in
 [`frontend/.lighthouserc.json`](../frontend/.lighthouserc.json) apply to each
