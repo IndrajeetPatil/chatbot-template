@@ -3,6 +3,6 @@
 
 # Except the files that belong here
 !.gitignore
-!script.R
+!sticker.py
 !README.md
 !data.svg
