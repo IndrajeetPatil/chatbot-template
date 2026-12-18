@@ -40,7 +40,7 @@ service: ## Run local development services (SERVICE=both|backend|frontend)
 
 update-deps: ## Update backend, frontend, toolchain, and prek dependencies
 	@echo "$(COLOR_BLUE_BG)Updating backend Python dependencies...$(COLOR_RESET)"
-	cd ./backend && uv lock --upgrade && uv sync
+	cd ./backend && uv sync --upgrade
 	@echo "$(COLOR_BLUE_BG)Updating frontend Node dependencies...$(COLOR_RESET)"
 	cd ./frontend && $(VP) update
 	@echo "$(COLOR_BLUE_BG)Refreshing registry package revisions...$(COLOR_RESET)"

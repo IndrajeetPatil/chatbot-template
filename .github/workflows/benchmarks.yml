@@ -41,9 +41,7 @@ jobs:
 
       - name: Install backend dependencies
         working-directory: ./backend
-        run: |
-          uv python install
-          uv sync --frozen
+        run: uv sync --frozen
 
       - name: Run benchmarks and upload results
         uses: CodSpeedHQ/action@ca909ca8b60401c041f627a1d9117aa90dce9524 # v5.8.1
