@@ -38,9 +38,7 @@ jobs:
 
       - name: Install backend dependencies
         working-directory: ./backend
-        run: |
-          uv python install
-          uv sync --frozen
+        run: uv sync --frozen
 
       - name: Run backend unit tests
         run: make backend-unit-test
