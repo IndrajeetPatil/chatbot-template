@@ -75,7 +75,8 @@ lint: file-naming backend-lint frontend-lint markdown-lint spell-check workflow-
 
 format: backend-format frontend-format config-format markdown-format ## Format backend, frontend, configs, and Markdown
 
-type-check: backend-type-check frontend-type-check ## Run static type checks on backend and frontend
+type-check: backend-type-check frontend-type-check ## Run static type checks on backend, frontend, and hextools
+	uv check --preview-features check-command --script hextools/sticker.py
 
 test: backend-unit-test frontend-unit-test ## Run backend and frontend unit test suites
 
