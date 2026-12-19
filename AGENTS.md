@@ -51,6 +51,10 @@ subset for documentation-only changes; `make markdown-format` aligns Markdown
 tables. Never lower a threshold or disable a check to get green. Switch a lint
 rule off only with a comment saying why.
 
+Lists sit one entry per line. Tombi (`tombi.toml`) formats TOML and keeps an
+array expanded when its last item has a trailing comma; ryl (`.ryl.toml`)
+forbids YAML flow sequences and mappings such as `[main]`.
+
 ## Learn from mistakes
 
 When a check failure, review finding, or mistake exposes missing, ambiguous, or

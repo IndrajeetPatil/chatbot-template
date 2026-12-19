@@ -13,8 +13,9 @@ FMT_ARGS ?=
 CHECK_ARGS ?= --fix
 
 # Configuration files outside frontend/ are formatted by the frontend's Oxfmt.
-# Markdown belongs to rumdl and Python to Ruff.
-CONFIG_FILES = $(shell git ls-files -- '*.yml' '*.yaml' '*.json' '*.toml' '*.mjs' ':!:frontend/**')
+# Markdown belongs to rumdl, TOML to Tombi (Oxfmt collapses short arrays), and
+# Python to Ruff.
+CONFIG_FILES = $(shell git ls-files -- '*.yml' '*.yaml' '*.json' '*.mjs' ':!:frontend/**')
 
 ##@ Frontend
 

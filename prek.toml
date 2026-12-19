@@ -1,5 +1,9 @@
 minimum_prek_version = "0.5.12"
-default_install_hook_types = ["pre-commit", "pre-push", "commit-msg"]
+default_install_hook_types = [
+  "pre-commit",
+  "pre-push",
+  "commit-msg",
+]
 default_stages = ["pre-commit"]
 
 [update]
@@ -80,7 +84,10 @@ rev = "33b50eb042bee26eac0ee96ad84aa9c1b4dccdd8" # frozen: v4.5.0
 [[repos.hooks]]
 id = "conventional-pre-commit"
 stages = ["commit-msg"]
-args = ["--strict", "--verbose"]
+args = [
+  "--strict",
+  "--verbose",
+]
 
 [[repos]]
 repo = "https://github.com/astral-sh/ruff-pre-commit"
@@ -99,7 +106,10 @@ rev = "ea59141dc67af79cd17c920e5f145b706af5442e" # frozen: v1.4.0
 
 [[repos.hooks]]
 id = "ty"
-args = ["--directory=backend", "--isolated"]
+args = [
+  "--directory=backend",
+  "--isolated",
+]
 
 [[repos]]
 repo = "https://github.com/Apakottur/unref-pre-commit"
@@ -107,7 +117,11 @@ rev = "9d6a3ab20a7399f5949a04cb20713dfca7c60da8" # frozen: v0.7.2
 
 [[repos.hooks]]
 id = "unref"
-args = ["--config=backend/pyproject.toml", "--show-transitive", "backend"]
+args = [
+  "--config=backend/pyproject.toml",
+  "--show-transitive",
+  "backend",
+]
 
 [[repos]]
 repo = "https://github.com/rvben/rumdl-pre-commit"
@@ -115,6 +129,27 @@ rev = "14c1b1b7aa21245e09a6dc92288a975e2c26071b" # frozen: v0.4.2
 
 [[repos.hooks]]
 id = "rumdl-check"
+
+# Tombi formats and lints TOML and keeps arrays with a trailing comma one
+# item per line.
+[[repos]]
+repo = "https://github.com/tombi-toml/tombi-pre-commit"
+rev = "5cc0c4cc287dae6446dfa03319daaa93bce5568f" # frozen: v1.12.1
+
+[[repos.hooks]]
+id = "tombi-format"
+
+[[repos.hooks]]
+id = "tombi-lint"
+args = ["--error-on-warnings"]
+
+# ryl lints YAML and forbids flow sequences and mappings.
+[[repos]]
+repo = "https://github.com/owenlamont/ryl-pre-commit"
+rev = "60eaccd1b443ccc321b11acfb1ec44787d3ce72a" # frozen: v0.30.1
+
+[[repos.hooks]]
+id = "ryl-check"
 
 [[repos]]
 repo = "https://github.com/crate-ci/typos"
