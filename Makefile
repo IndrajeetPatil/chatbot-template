@@ -14,6 +14,9 @@ include makefiles/frontend.mk
 CHECKOV_VERSION := 3.4.15
 TYPOS_VERSION := 1.53.0
 ACTIONLINT_VERSION := 1.7.12.25
+# Keep in step with the tombi and ryl hook revisions in prek.toml.
+TOMBI_VERSION := 1.12.1
+RYL_VERSION := 0.30.1
 # Pinned by digest to prevent tag drift.
 GITLEAKS_IMAGE := zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
 
@@ -50,7 +53,7 @@ update-deps: ## Update backend, frontend, toolchain, and prek dependencies
 	prek update --freeze
 
 clean: backend-clean frontend-clean ## Remove build artifacts, caches, and dependency directories
-	rm -rf .cache .ruff_cache .rumdl_cache .lighthouseci .pnpm-store node_modules
+	rm -rf .cache .ruff_cache .rumdl_cache .ryl_cache .lighthouseci .pnpm-store node_modules
 	rm -f results.sarif backend.pid
 	$(MAKE) cache-clean docker-clean
 
@@ -61,7 +64,7 @@ cache-clean: ## Clean shared uv and unused pnpm caches
 
 ##@ Quality Assurance
 
-qa: file-naming backend-format config-format markdown-format backend-lint markdown-lint spell-check workflow-lint link-check backend-type-check backend-deadcode backend-validate-api-schema backend-audit backend-unit-test backend-mutation-test backend-type-coverage frontend-qa security-scan ## Run full repository quality assurance suite
+qa: file-naming backend-format config-format markdown-format backend-lint markdown-lint toml-lint yaml-lint spell-check workflow-lint link-check backend-type-check backend-deadcode backend-validate-api-schema backend-audit backend-unit-test backend-mutation-test backend-type-coverage frontend-qa security-scan ## Run full repository quality assurance suite
 
 qa-backend: file-naming backend-lint backend-format backend-type-check backend-deadcode backend-validate-api-schema backend-audit backend-unit-test backend-mutation-test backend-type-coverage ## Run backend quality assurance suite
 
@@ -71,9 +74,9 @@ hooks: ## Run all prek hooks against all files
 	@echo "$(COLOR_BLUE_BG)Running prek hooks on all files...$(COLOR_RESET)"
 	prek run --all-files
 
-lint: file-naming backend-lint frontend-lint markdown-lint spell-check workflow-lint ## Run all linters across backend, frontend, Markdown, and workflows
+lint: file-naming backend-lint frontend-lint markdown-lint toml-lint yaml-lint spell-check workflow-lint ## Run all linters across backend, frontend, Markdown, TOML, YAML, and workflows
 
-format: backend-format frontend-format config-format markdown-format ## Format backend, frontend, configs, and Markdown
+format: backend-format frontend-format config-format toml-format markdown-format ## Format backend, frontend, configs, TOML, and Markdown
 
 type-check: backend-type-check frontend-type-check ## Run static type checks on backend, frontend, and hextools
 	uv check --preview-features check-command --script hextools/sticker.py
@@ -112,6 +115,19 @@ markdown-lint: ## Lint Markdown files with rumdl
 markdown-format: ## Format Markdown files with rumdl
 	@echo "$(COLOR_BLUE_BG)Formatting Markdown with rumdl...$(COLOR_RESET)"
 	uv tool run --from rumdl==0.4.2 rumdl fmt .
+
+toml-lint: ## Check TOML formatting and lint it with Tombi (rules in tombi.toml)
+	@echo "$(COLOR_BLUE_BG)Checking TOML with Tombi...$(COLOR_RESET)"
+	uv tool run tombi@$(TOMBI_VERSION) format --check
+	uv tool run tombi@$(TOMBI_VERSION) lint --error-on-warnings
+
+toml-format: ## Format TOML files with Tombi
+	@echo "$(COLOR_BLUE_BG)Formatting TOML with Tombi...$(COLOR_RESET)"
+	uv tool run tombi@$(TOMBI_VERSION) format
+
+yaml-lint: ## Lint YAML with ryl (rules in .ryl.toml)
+	@echo "$(COLOR_BLUE_BG)Linting YAML with ryl...$(COLOR_RESET)"
+	uv tool run ryl@$(RYL_VERSION) check .
 
 spell-check: ## Check spelling with typos
 	@echo "$(COLOR_BLUE_BG)Checking spelling with typos...$(COLOR_RESET)"
@@ -181,7 +197,7 @@ lighthouse: frontend-lighthouse ## Alias for make frontend-lighthouse
 .PHONY: help setup service update-deps \
 	lint format type-check test type-coverage clean cache-clean docker-clean \
 	fallow deadcode accessibility-audit lighthouse \
-	commitlint markdown-lint markdown-format spell-check workflow-lint actions-lock actions-lock-verify link-check security-scan secret-scan-ci file-naming hooks \
+	commitlint markdown-lint markdown-format toml-lint toml-format yaml-lint spell-check workflow-lint actions-lock actions-lock-verify link-check security-scan secret-scan-ci file-naming hooks \
 	qa-backend qa-frontend qa \
 	run \
 	docker-build docker-up docker-down \

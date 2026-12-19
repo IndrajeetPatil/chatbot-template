@@ -95,6 +95,7 @@ ignore:
   - "**/.pytest_cache"
   - "**/.ruff_cache"
   - "**/.rumdl_cache"
+  - "**/.ryl_cache"
   - "**/.cache"
   - "**/.pnpm-store"
   - "**/dist"

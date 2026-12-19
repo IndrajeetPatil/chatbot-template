@@ -30,6 +30,8 @@ if TYPE_CHECKING:
 # not reject missing Azure credentials during collection.
 
 _METRICS_LOG_PREFIX: str = "Azure OpenAI stream metrics: "
+# The `extra` key under which app.stream_metrics binds the metrics payload.
+_METRICS_EXTRA_KEY: str = "stream_metrics"
 
 
 @pytest.fixture(autouse=True)
@@ -132,7 +134,7 @@ def diagnostics(captured_logs: list[Message]) -> DiagnosticsReader:
         return [
             (message.record["level"].name, message.record["message"])
             for message in captured_logs
-            if "stream_metrics" not in message.record["extra"]
+            if _METRICS_EXTRA_KEY not in message.record["extra"]
         ]
 
     return read
@@ -152,7 +154,7 @@ def stream_metrics(captured_logs: list[Message]) -> MetricsReader:
         events: list[Message] = [
             message
             for message in captured_logs
-            if "stream_metrics" in message.record["extra"]
+            if _METRICS_EXTRA_KEY in message.record["extra"]
         ]
         if len(events) != 1:
             msg: str = f"expected 1 stream_metrics event, captured {len(events)}"

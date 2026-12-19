@@ -22,40 +22,40 @@ the blue, orange, and purple accents. See [automated checks](#automated-checks),
 Run commands from the repository root. Start with `make setup` and `make service`;
 see [getting started](getting-started.md) for service selection and configuration.
 
-| Command                                          | Purpose                                                                                           |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| `make help`                                      | Show available targets and their descriptions                                                     |
-| `make qa`                                        | Format, lint, spelling, workflows, links, types, dead code, schema, coverage, mutants, and audits |
-| `make qa-backend` / `make qa-frontend`           | Checks for one service, including its dependency audit                                            |
-| `make deadcode` / `make backend-deadcode`        | Backend dead-code checks with unref                                                               |
-| `make format` / `make lint`                      | Ruff, Oxfmt, rumdl / ls-lint, Ruff, Oxlint, Stylelint (CSS), rumdl, typos, actionlint             |
-| `make type-check` / `make type-coverage`         | Static types / 100% type coverage                                                                 |
-| `make test`                                      | Backend and frontend unit tests with coverage                                                     |
-| `make backend-snapshot-update`                   | Rewrite backend inline snapshots for review                                                       |
-| `make backend-mutation-test`                     | Backend mutation testing with mutmut; fails on any surviving mutant                               |
-| `make backend-benchmark`                         | Backend CodSpeed benchmarks; correctness only outside CI                                          |
-| `make backend-validate-api-schema`               | Generate and validate OpenAPI without credentials                                                 |
-| `make backend-load-test`                         | Start the backend and Locust against it                                                           |
-| `make fallow` / `make frontend-css-lint`         | Frontend codebase analysis / CSS rules and budgets with Stylelint                                 |
-| `make accessibility-audit`                       | Build and run the axe-core audit                                                                  |
-| `make lighthouse`                                | Build and run Lighthouse CI                                                                       |
-| `make e2e-test` / `make e2e-test-docker`         | Local browser behavior / pinned visual renderer                                                   |
-| `make e2e-update`                                | Regenerate visual baselines for review                                                            |
-| `make file-naming` / `make markdown-lint`        | Repository naming / Markdown checks                                                               |
-| `make spell-check` / `make workflow-lint`        | typos (`_typos.toml`) / actionlint with shellcheck                                                |
-| `make actions-lock` / `make actions-lock-verify` | Regenerate and verify GitHub Actions lockfile / verify only                                       |
-| `make link-check`                                | lychee over the repository (`lychee.toml`)                                                        |
-| `make hooks`                                     | All pre-commit hooks across tracked files                                                         |
-| `make update-deps`                               | Refresh dependencies, package revisions, and hook pins                                            |
-| `make frontend-toolchain-align`                  | Align Vite+ aliases and Vitest packages with the local CLI                                        |
-| `make frontend-check CHECK_ARGS=`                | Verify frontend format, lint, and types together                                                  |
-| `make security-scan` / `make secret-scan-ci`     | Checkov / full-history Gitleaks with Docker                                                       |
-| `make docker-build`                              | Build both service images                                                                         |
-| `make setup` / `make service`                    | Restore dependencies / run selected development services                                          |
-| `make frontend-preview`                          | Build and preview the frontend                                                                    |
-| `make docker-up` / `make docker-down`            | Build/start / stop Compose services                                                               |
-| `make markdown-format`                           | Format Markdown and align tables                                                                  |
-| `make clean`                                     | Remove generated output and local / unused shared caches                                          |
+| Command                                          | Purpose                                                                                                       |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `make help`                                      | Show available targets and their descriptions                                                                 |
+| `make qa`                                        | Format, lint, TOML, YAML, spelling, workflows, links, types, dead code, schema, coverage, mutants, and audits |
+| `make qa-backend` / `make qa-frontend`           | Checks for one service, including its dependency audit                                                        |
+| `make deadcode` / `make backend-deadcode`        | Backend dead-code checks with unref                                                                           |
+| `make format` / `make lint`                      | Ruff, Oxfmt, Tombi, rumdl / ls-lint, Ruff, Oxlint, Stylelint (CSS), rumdl, Tombi, ryl, typos, actionlint      |
+| `make type-check` / `make type-coverage`         | Static types / 100% type coverage                                                                             |
+| `make test`                                      | Backend and frontend unit tests with coverage                                                                 |
+| `make backend-snapshot-update`                   | Rewrite backend inline snapshots for review                                                                   |
+| `make backend-mutation-test`                     | Backend mutation testing with mutmut; fails on any surviving mutant                                           |
+| `make backend-benchmark`                         | Backend CodSpeed benchmarks; correctness only outside CI                                                      |
+| `make backend-validate-api-schema`               | Generate and validate OpenAPI without credentials                                                             |
+| `make backend-load-test`                         | Start the backend and Locust against it                                                                       |
+| `make fallow` / `make frontend-css-lint`         | Frontend codebase analysis / CSS rules and budgets with Stylelint                                             |
+| `make accessibility-audit`                       | Build and run the axe-core audit                                                                              |
+| `make lighthouse`                                | Build and run Lighthouse CI                                                                                   |
+| `make e2e-test` / `make e2e-test-docker`         | Local browser behavior / pinned visual renderer                                                               |
+| `make e2e-update`                                | Regenerate visual baselines for review                                                                        |
+| `make file-naming` / `make markdown-lint`        | Repository naming / Markdown checks                                                                           |
+| `make spell-check` / `make workflow-lint`        | typos (`_typos.toml`) / actionlint with shellcheck                                                            |
+| `make actions-lock` / `make actions-lock-verify` | Regenerate and verify GitHub Actions lockfile / verify only                                                   |
+| `make link-check`                                | lychee over the repository (`lychee.toml`)                                                                    |
+| `make hooks`                                     | All pre-commit hooks across tracked files                                                                     |
+| `make update-deps`                               | Refresh dependencies, package revisions, and hook pins                                                        |
+| `make frontend-toolchain-align`                  | Align Vite+ aliases and Vitest packages with the local CLI                                                    |
+| `make frontend-check CHECK_ARGS=`                | Verify frontend format, lint, and types together                                                              |
+| `make security-scan` / `make secret-scan-ci`     | Checkov / full-history Gitleaks with Docker                                                                   |
+| `make docker-build`                              | Build both service images                                                                                     |
+| `make setup` / `make service`                    | Restore dependencies / run selected development services                                                      |
+| `make frontend-preview`                          | Build and preview the frontend                                                                                |
+| `make docker-up` / `make docker-down`            | Build/start / stop Compose services                                                                           |
+| `make markdown-format`                           | Format Markdown and align tables                                                                              |
+| `make clean`                                     | Remove generated output and local / unused shared caches                                                      |
 
 Targets live in [Makefile](../Makefile), [backend.mk](../makefiles/backend.mk), and
 [frontend.mk](../makefiles/frontend.mk). Frontend targets run through Vite+ (`vp`).
@@ -64,9 +64,16 @@ lint, and type-check passes, and lint warnings fail it like errors. CI uses
 `make qa-backend` and `make qa-frontend` to execute the full suites as
 aggregate steps. Individual format, lint, and type-check Make targets remain
 available for focused work.
-`make format` includes Markdown and, through `make config-format`, root YAML,
-JSON, and TOML files formatted by the frontend's Oxfmt; CI checks both with
-`FMT_ARGS=--check`. rumdl enforces aligned table columns in lint, QA, and hooks.
+`make format` includes Markdown, TOML through Tombi (`make toml-format`), and,
+through `make config-format`, root YAML and JSON files formatted by the
+frontend's Oxfmt; CI checks the Oxfmt files with `FMT_ARGS=--check`. rumdl
+enforces aligned table columns in lint, QA, and hooks.
+
+Lists sit one entry per line. Tombi (`tombi.toml`) formats TOML and keeps an
+array expanded when its last item has a trailing comma, and ryl (`.ryl.toml`)
+forbids YAML flow sequences and mappings such as `[main]`; `make toml-lint`,
+`make yaml-lint`, and the prek hooks enforce both. Ruff keeps a Python
+collection expanded when it has a magic trailing comma.
 
 Backend formatting first fixes missing trailing commas with Ruff's
 `missing-trailing-comma` (COM812) rule, then runs `ruff format`. This preserves
@@ -95,7 +102,7 @@ make qa
 | Backend `.venv`, frontend and root `node_modules`                    | `make setup`                                      |
 | Python bytecode, pytest / Hypothesis caches, coverage data and XML   | `make backend-unit-test`                          |
 | mutmut's `backend/mutants/` and CodSpeed's `backend/.codspeed/`      | `make backend-mutation-test` / benchmarks         |
-| Ruff, rumdl, Fallow, TypeScript, and local `.cache` directories      | `make qa`                                         |
+| Ruff, rumdl, ryl, Fallow, TypeScript, and local `.cache` directories | `make qa`                                         |
 | Frontend build and coverage output                                   | `make frontend-build` / `make frontend-unit-test` |
 | Vitest reports in `frontend/.vitest/`                                | Test runs with artifact reporters                 |
 | Playwright reports, traces, blob reports, and local cache            | `make e2e-test` / `make e2e-test-docker`          |
@@ -147,6 +154,8 @@ make qa
 | CSS code quality         | Stylelint with @projectwallace/stylelint-plugin          | \-                      |
 | Accessibility audit      | @axe-core/playwright (WCAG A/AA, best practices)         | \-                      |
 | Markdown linting         | rumdl                                                    | rumdl                   |
+| TOML formatting, linting | Tombi                                                    | Tombi                   |
+| YAML linting             | ryl                                                      | ryl                     |
 | File naming              | ls-lint                                                  | ls-lint                 |
 | Pre-commit hooks         | prek                                                     | prek                    |
 | Commit message linting   | conventional-pre-commit                                  | conventional-pre-commit |
@@ -207,7 +216,7 @@ make qa
 - Browser compatibility uses Vite's default `build.target`; there is no
   Browserslist configuration or legacy transpiler integration.
 - Fallow, type-coverage, Playwright Test, Lighthouse CI, Stylelint, prek,
-  ls-lint, rumdl, and conventional-pre-commit run outside Vite+.
+  ls-lint, rumdl, Tombi, ryl, and conventional-pre-commit run outside Vite+.
 
 ### Frontend tasks
 

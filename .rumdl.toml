@@ -2,7 +2,6 @@
 respect-gitignore = true
 # Preserve the upstream bytes recorded by the agent-browser skill lock.
 exclude = [".agents/skills/agent-browser/SKILL.md"]
-force-exclude = true
 
 [MD003]
 style = "atx"
@@ -25,7 +24,12 @@ style = "ordered"
 style = "---"
 
 [MD044]
-names = ["CommonMark", "JavaScript", "Markdown", "Node.js"]
+names = [
+  "CommonMark",
+  "JavaScript",
+  "Markdown",
+  "Node.js",
+]
 code_blocks = false
 
 [MD046]
