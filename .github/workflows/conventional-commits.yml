@@ -39,7 +39,8 @@ jobs:
       - name: Install prek
         uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
         with:
-          prek-version: latest-known
+          prek-version: 0.6.1
+          sha256: 4b227c3b6c6d0cba663971b1e0ad5a9c10eae0cc40bf5690778201e08be5c9b5
           install-only: true
 
       - name: Check commit messages and title
@@ -54,6 +55,7 @@ jobs:
             echo "Checking commit $commit"
             git show --no-patch --format=%B "$commit" > "$message"
             prek run conventional-pre-commit --stage commit-msg --commit-msg-filename "$message" || status=1
+            prek run check-commit-trailers --stage commit-msg --commit-msg-filename "$message" || status=1
           done
 
           echo "Checking pull request title"
