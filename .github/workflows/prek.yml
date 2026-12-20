@@ -38,9 +38,10 @@ jobs:
       - name: Run pre-commit hooks
         uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
         with:
-          # Newest prek in this action revision's SHA256 table, so every
-          # download stays checksum-verified and moves with the action pin.
-          prek-version: latest-known
+          # Pinned prek release with its Linux x64 SHA-256 until prek-action
+          # tags a release whose bundled table includes 0.6.1+.
+          prek-version: 0.6.1
+          sha256: 4b227c3b6c6d0cba663971b1e0ad5a9c10eae0cc40bf5690778201e08be5c9b5
           extra-args: --all-files --stage pre-commit
         env:
           # Read-only token for hooks that call gh, such as actions.lock checks.
