@@ -42,6 +42,11 @@ jobs:
           prek-version: 0.6.1
           sha256: 4b227c3b6c6d0cba663971b1e0ad5a9c10eae0cc40bf5690778201e08be5c9b5
           install-only: true
+          # prek-action keys its cache only on the hook config and runner
+          # image, so a cache saved here with just the commit-msg hooks would
+          # be restored by prek.yml as an exact hit, leaving it to rebuild
+          # every other hook on each run without saving them.
+          cache: false
 
       - name: Check commit messages and title
         env:
