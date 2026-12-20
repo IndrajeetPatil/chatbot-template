@@ -31,8 +31,15 @@ args = ["--allow-multiple-documents"]
 [[repos.hooks]]
 id = "check-toml"
 
+# tsconfig files are JSONC.
 [[repos.hooks]]
 id = "check-json"
+exclude = '(^|/)tsconfig(\.[a-z]+)?\.json$'
+
+[[repos.hooks]]
+id = "check-jsonc"
+files = '(^|/)tsconfig(\.[a-z]+)?\.json$'
+types = ["json"]
 
 [[repos.hooks]]
 id = "check-merge-conflict"
@@ -151,6 +158,9 @@ rev = "60eaccd1b443ccc321b11acfb1ec44787d3ce72a" # frozen: v0.30.1
 [[repos.hooks]]
 id = "ryl-check"
 
+[[repos.hooks]]
+id = "ryl-check-markdown"
+
 [[repos]]
 repo = "https://github.com/crate-ci/typos"
 rev = "530a344fe896d73d3051f14d9985d10463c95fba" # frozen: v1.53.0
@@ -181,6 +191,13 @@ rev = "c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8" # frozen: v1.33.1
 [[repos.hooks]]
 id = "zizmor"
 args = ["--pedantic"]
+
+[[repos]]
+repo = "https://github.com/shellcheck-py/shellcheck-py"
+rev = "a6564f5d57444e123433a5c9af733e3975c77229" # frozen: v0.11.0.1-1
+
+[[repos.hooks]]
+id = "shellcheck"
 
 [[repos]]
 repo = "local"
