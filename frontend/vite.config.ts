@@ -73,7 +73,7 @@ export default defineConfig({
       // Retain warnings and errors while suppressing routine build output.
       lighthouse: {
         command:
-          "vp build --logLevel warn && vp dlx --silent @lhci/cli@0.17.0 collect && vp dlx --silent @lhci/cli@0.17.0 assert",
+          "vp build --logLevel warn && vp dlx --silent @lhci/cli@0.18.0 collect && vp dlx --silent @lhci/cli@0.18.0 assert",
         cache: false,
       },
     },

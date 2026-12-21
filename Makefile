@@ -110,11 +110,11 @@ commitlint: ## Lint commit message file with conventional-pre-commit
 
 markdown-lint: ## Lint Markdown files with rumdl
 	@echo "$(COLOR_BLUE_BG)Running markdown linting with rumdl...$(COLOR_RESET)"
-	uv tool run --from rumdl==0.4.2 rumdl check .
+	uv tool run --from rumdl==0.4.3 rumdl check .
 
 markdown-format: ## Format Markdown files with rumdl
 	@echo "$(COLOR_BLUE_BG)Formatting Markdown with rumdl...$(COLOR_RESET)"
-	uv tool run --from rumdl==0.4.2 rumdl fmt .
+	uv tool run --from rumdl==0.4.3 rumdl fmt .
 
 toml-lint: ## Check TOML formatting and lint it with Tombi (rules in tombi.toml)
 	@echo "$(COLOR_BLUE_BG)Checking TOML with Tombi...$(COLOR_RESET)"
