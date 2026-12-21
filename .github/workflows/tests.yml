@@ -75,7 +75,6 @@ jobs:
         uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         with:
           working-directory: ./frontend
-          node-version-file: .node-version
           # Needs exact versions: Vite+ from the catalog, Node from .node-version.
           cache-toolchain: true
           cache: true

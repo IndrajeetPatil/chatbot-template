@@ -18,34 +18,11 @@ const CHAT_API_PROXY = {
 // visual tests exercise its output.
 const isTest = process.env["VITEST"] === "true";
 
-// Generated output never gets formatted or linted.
-const GENERATED = [
-  "coverage/**",
-  "dist/**",
-  "playwright-report/**",
-  "test-results/**",
-  ".fallow/**",
-  ".lighthouseci/**",
-  ".vitest/**",
-  "e2e-tests/__snapshots__/**",
-];
-
-const LINT_PLUGINS = [
-  "eslint",
-  "typescript",
-  "unicorn",
-  "oxc",
-  "import",
-  "jsdoc",
-  "react",
-  "react-perf",
-  "jsx-a11y",
-  "promise",
-  "node",
-  "vitest",
-] as const;
-
-const TEST_FILES = ["**/*.test.{ts,tsx}", "vitest.setup.ts"];
+// Keep the `fmt`, `lint`, and `run` blocks as plain literals, without variables,
+// spreads, or function calls: `vp check`, `vp fmt`, `vp lint`, and `vp run`
+// then read them without running this file. Both tools already skip everything
+// in .gitignore (build output, coverage, and reports), so neither block repeats
+// those paths.
 
 export default defineConfig({
   // Static checks do not need to initialize the React build plugin.
@@ -82,7 +59,8 @@ export default defineConfig({
         cache: false,
       },
       "accessibility-audit": {
-        command: `PLAYWRIGHT_PORT=${process.env["PLAYWRIGHT_PORT"] ?? "3100"} playwright test accessibility.spec.ts`,
+        command:
+          'test -n "$PLAYWRIGHT_PORT" || export PLAYWRIGHT_PORT=3100; playwright test accessibility.spec.ts',
         dependsOn: ["build"],
         cache: false,
       },
@@ -156,14 +134,32 @@ export default defineConfig({
     objectWrap: "preserve",
     singleAttributePerLine: true,
     sortImports: {},
-    ignorePatterns: [...GENERATED, "pnpm-lock.yaml"],
+    ignorePatterns: [
+      "playwright-report/**",
+      "test-results/**",
+      "e2e-tests/__snapshots__/**",
+      "pnpm-lock.yaml",
+    ],
   },
   lint: {
     // Every rule in every category is an error. Vite+ pins Oxlint, so new
     // nursery rules arrive only with an upgrade. Rules below are only switched
     // off when they contradict another enabled rule, are obsolete for this
     // stack, or duplicate a stricter tool.
-    plugins: [...LINT_PLUGINS],
+    plugins: [
+      "eslint",
+      "typescript",
+      "unicorn",
+      "oxc",
+      "import",
+      "jsdoc",
+      "react",
+      "react-perf",
+      "jsx-a11y",
+      "promise",
+      "node",
+      "vitest",
+    ],
     categories: {
       correctness: "error",
       suspicious: "error",
@@ -177,7 +173,11 @@ export default defineConfig({
       browser: true,
       builtin: true,
     },
-    ignorePatterns: GENERATED,
+    ignorePatterns: [
+      "playwright-report/**",
+      "test-results/**",
+      "e2e-tests/__snapshots__/**",
+    ],
     options: {
       typeAware: true,
       typeCheck: true,
@@ -332,7 +332,7 @@ export default defineConfig({
     },
     overrides: [
       {
-        files: TEST_FILES,
+        files: ["**/*.test.{ts,tsx}", "vitest.setup.ts"],
         rules: {
           "vitest/consistent-test-it": ["error", { fn: "test" }],
           "vitest/require-hook": "error",
