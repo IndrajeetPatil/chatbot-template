@@ -30,7 +30,7 @@ lockfiles:
 - Update the CLI via `vp update -g agent-browser` (`vp list -g` shows the
   installed version).
 
-- Run the Skills CLI via `vp dlx skills@1.11.0` (`npx` fails with
+- Run the Skills CLI via `vp dlx skills@1.12.1` (`npx` fails with
   `devEngines`); bump the pin here after reviewing newer releases.
 
 - If `check` finds an upstream update, review local edits and run

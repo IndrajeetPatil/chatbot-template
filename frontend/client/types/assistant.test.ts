@@ -30,16 +30,16 @@ describe("assistant schemas", () => {
   const modelValues: string[] = Object.values(AssistantModel);
   const reasoningEffortValues: string[] = Object.values(ReasoningEffort);
 
-  test("accepts every supported model value", () => {
-    fc.assert(
+  test("accepts every supported model value", async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(...modelValues), (model) => {
         expect(AssistantModelSchema.parse(model)).toBe(model);
       }),
     );
   });
 
-  test("rejects any value outside the supported models", () => {
-    fc.assert(
+  test("rejects any value outside the supported models", async () => {
+    await fc.assert(
       fc.property(
         fc.string().filter((value) => !modelValues.includes(value)),
         (value) => {
@@ -49,16 +49,16 @@ describe("assistant schemas", () => {
     );
   });
 
-  test("accepts every supported reasoning effort value", () => {
-    fc.assert(
+  test("accepts every supported reasoning effort value", async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(...reasoningEffortValues), (effort) => {
         expect(ReasoningEffortSchema.parse(effort)).toBe(effort);
       }),
     );
   });
 
-  test("rejects any value outside the supported reasoning efforts", () => {
-    fc.assert(
+  test("rejects any value outside the supported reasoning efforts", async () => {
+    await fc.assert(
       fc.property(
         fc.string().filter((value) => !reasoningEffortValues.includes(value)),
         (value) => {
