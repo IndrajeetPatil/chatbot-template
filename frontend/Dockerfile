@@ -1,5 +1,5 @@
 # Vite+ provisions Node from .node-version and pnpm from packageManager.
-FROM ghcr.io/voidzero-dev/vite-plus:1.10.0@sha256:957b6ca9cd859e902b1f7ad41fc280dfeb9b7756f7c994fc7e75474cfa7c69bc AS builder
+FROM ghcr.io/voidzero-dev/vite-plus:1.11.1@sha256:cea1da65890c421763de4bda5c91ee91ba874c8a31961ca775bf4fae4b3a0199 AS builder
 
 WORKDIR /app
 
