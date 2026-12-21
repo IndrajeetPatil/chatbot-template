@@ -2,9 +2,9 @@ allowBuilds:
   fallow: true
 minimumReleaseAge: 0
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
   vitest: 5.1.2
-  vite-plus: 1.10.0
+  vite-plus: 1.11.1
   "@vitest/browser-playwright": 5.1.2
   "@vitest/coverage-v8": 5.1.2
 overrides:
@@ -13,17 +13,6 @@ overrides:
   katex: "^0.19.1"
   # type-coverage-core caps minimatch at v10; GHSA-g3hv-75wg-m249 is fixed in 11.0.1.
   minimatch@<11.0.1: "^11.0.1"
-minimumReleaseAgeExclude:
-  - vite-plus
-  - "@voidzero-dev/*"
-  - oxlint
-  - "@oxlint/*"
-  - oxfmt
-  - "@oxfmt/*"
-  - vitest
-  - "@vitest/*"
-  - tsrs
-  - "@tsrs/*"
 
 # Refuse to install under a Node or pnpm older than package.json's `engines`;
 # pnpm only warns otherwise. pnpm 11+ ignores this setting in .npmrc.

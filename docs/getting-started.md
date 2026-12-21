@@ -11,7 +11,7 @@ container, which installs the toolchain for you.
 | -------------- | --------------- | ------------------------------------------------------------------------- |
 | Python         | 3.15            | `backend/.python-version`, `backend/pyproject.toml`                       |
 | uv             | 0.13.14         | `backend/pyproject.toml`; Docker and installer pins must match            |
-| Vite+ (`vp`)   | 1.10.0          | `frontend/pnpm-workspace.yaml`; installer, Docker, and CI pins must match |
+| Vite+ (`vp`)   | 1.11.1          | `frontend/pnpm-workspace.yaml`; installer, Docker, and CI pins must match |
 | Node.js        | 26.15.0         | `frontend/.node-version`; Vite+ provisions it                             |
 | pnpm           | 12.29.0         | `frontend/package.json` (`packageManager`); Vite+ provisions it           |
 | Make and Bash  | System tools    | Required by the development commands                                      |
