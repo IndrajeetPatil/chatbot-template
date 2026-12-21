@@ -37,10 +37,9 @@ jobs:
           persist-credentials: false
 
       - name: Install prek
-        uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
+        uses: j178/prek-action@a823005f58e444f53aa44082571ac2cc45c38a87 # v3.1.3
         with:
-          prek-version: 0.6.1
-          sha256: 4b227c3b6c6d0cba663971b1e0ad5a9c10eae0cc40bf5690778201e08be5c9b5
+          prek-version: latest-known
           install-only: true
           # prek-action keys its cache only on the hook config and runner
           # image, so a cache saved here with just the commit-msg hooks would
