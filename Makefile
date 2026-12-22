@@ -140,8 +140,11 @@ workflow-audit: ## Audit GitHub Actions workflows and Dependabot config with ziz
 actions-lock: ## Regenerate GitHub Actions workflow lockfile
 	@bash scripts/actions-lock.sh
 
-actions-lock-verify: ## Verify GitHub Actions workflow lockfile without modifying it
+actions-lock-verify: ## Verify GitHub Actions workflow lockfile pins online (needs gh auth)
 	@bash scripts/actions-lock.sh --verify
+
+actions-lock-verify-local: ## Check offline that the lockfile covers every workflow action
+	@bash scripts/actions-lock.sh --verify-local
 
 link-check: ## Check repository links with lychee
 	@echo "$(COLOR_BLUE_BG)Checking links with lychee...$(COLOR_RESET)"
