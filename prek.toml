@@ -153,14 +153,24 @@ rev = "1f6f8de598174a974d62541e46694dfa52d6b563" # frozen: v0.4.3
 [[repos.hooks]]
 id = "rumdl-check"
 
+# Only `make markdown-format` runs this, through its manual stage.
+[[repos.hooks]]
+id = "rumdl-fmt"
+stages = ["manual"]
+
 # Tombi formats and lints TOML and keeps arrays with a trailing comma one
 # item per line.
 [[repos]]
 repo = "https://github.com/tombi-toml/tombi-pre-commit"
 rev = "5cc0c4cc287dae6446dfa03319daaa93bce5568f" # frozen: v1.12.1
 
+# `make toml-format` runs this one too, through its manual stage.
 [[repos.hooks]]
 id = "tombi-format"
+stages = [
+  "pre-commit",
+  "manual",
+]
 
 [[repos.hooks]]
 id = "tombi-lint"

@@ -11,12 +11,9 @@ endif
 include makefiles/backend.mk
 include makefiles/frontend.mk
 
+# Checkov has no prek hook. The other linters are pinned once, in prek.toml,
+# and their targets run them through prek.
 CHECKOV_VERSION := 3.4.15
-TYPOS_VERSION := 1.53.0
-ACTIONLINT_VERSION := 1.7.12.25
-# Keep in step with the tombi and ryl hook revisions in prek.toml.
-TOMBI_VERSION := 1.12.1
-RYL_VERSION := 0.30.1
 # Pinned by digest to prevent tag drift.
 GITLEAKS_IMAGE := zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
 
@@ -110,32 +107,35 @@ commitlint: ## Lint commit message file with conventional-pre-commit
 
 markdown-lint: ## Lint Markdown files with rumdl
 	@echo "$(COLOR_BLUE_BG)Running markdown linting with rumdl...$(COLOR_RESET)"
-	uv tool run --from rumdl==0.4.3 rumdl check .
+	prek run rumdl-check --all-files
 
 markdown-format: ## Format Markdown files with rumdl
 	@echo "$(COLOR_BLUE_BG)Formatting Markdown with rumdl...$(COLOR_RESET)"
-	uv tool run --from rumdl==0.4.3 rumdl fmt .
+	prek run rumdl-fmt --all-files --hook-stage manual
 
-toml-lint: ## Check TOML formatting and lint it with Tombi (rules in tombi.toml)
+toml-lint: ## Format TOML and lint it with Tombi (rules in tombi.toml)
 	@echo "$(COLOR_BLUE_BG)Checking TOML with Tombi...$(COLOR_RESET)"
-	uv tool run tombi@$(TOMBI_VERSION) format --check
-	uv tool run tombi@$(TOMBI_VERSION) lint --error-on-warnings
+	prek run tombi-format tombi-lint --all-files
 
 toml-format: ## Format TOML files with Tombi
 	@echo "$(COLOR_BLUE_BG)Formatting TOML with Tombi...$(COLOR_RESET)"
-	uv tool run tombi@$(TOMBI_VERSION) format
+	prek run tombi-format --all-files --hook-stage manual
 
-yaml-lint: ## Lint YAML with ryl (rules in .ryl.toml)
+yaml-lint: ## Lint YAML, including YAML embedded in Markdown, with ryl (rules in .ryl.toml)
 	@echo "$(COLOR_BLUE_BG)Linting YAML with ryl...$(COLOR_RESET)"
-	uv tool run ryl@$(RYL_VERSION) check .
+	prek run ryl-check ryl-check-markdown --all-files
 
 spell-check: ## Check spelling with typos
 	@echo "$(COLOR_BLUE_BG)Checking spelling with typos...$(COLOR_RESET)"
-	uv tool run typos@$(TYPOS_VERSION)
+	prek run typos --all-files
 
 workflow-lint: ## Lint GitHub Actions workflows with actionlint
 	@echo "$(COLOR_BLUE_BG)Linting GitHub Actions workflows with actionlint...$(COLOR_RESET)"
-	uv tool run --from actionlint-py==$(ACTIONLINT_VERSION) actionlint -color
+	prek run actionlint --all-files
+
+workflow-audit: ## Audit GitHub Actions workflows and Dependabot config with zizmor (online with a GitHub token)
+	@echo "$(COLOR_BLUE_BG)Auditing GitHub Actions workflows with zizmor...$(COLOR_RESET)"
+	GH_TOKEN="$${GH_TOKEN:-$$(gh auth token 2>/dev/null || true)}" prek run zizmor --all-files
 
 actions-lock: ## Regenerate GitHub Actions workflow lockfile
 	@bash scripts/actions-lock.sh
@@ -197,7 +197,7 @@ lighthouse: frontend-lighthouse ## Alias for make frontend-lighthouse
 .PHONY: help setup service update-deps \
 	lint format type-check test type-coverage clean cache-clean docker-clean \
 	fallow deadcode accessibility-audit lighthouse \
-	commitlint markdown-lint markdown-format toml-lint toml-format yaml-lint spell-check workflow-lint actions-lock actions-lock-verify link-check security-scan secret-scan-ci file-naming hooks \
+	commitlint markdown-lint markdown-format toml-lint toml-format yaml-lint spell-check workflow-lint workflow-audit actions-lock actions-lock-verify link-check security-scan secret-scan-ci file-naming hooks \
 	qa-backend qa-frontend qa \
 	run \
 	docker-build docker-up docker-down \
