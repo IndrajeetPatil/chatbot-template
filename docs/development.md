@@ -43,6 +43,7 @@ see [getting started](getting-started.md) for service selection and configuratio
 | `make e2e-update`                                | Regenerate visual baselines for review                                                                        |
 | `make file-naming` / `make markdown-lint`        | Repository naming / Markdown checks                                                                           |
 | `make spell-check` / `make workflow-lint`        | typos (`_typos.toml`) / actionlint with shellcheck                                                            |
+| `make workflow-audit`                            | Pedantic zizmor audit of workflows and Dependabot config, online with a GitHub token                          |
 | `make actions-lock` / `make actions-lock-verify` | Regenerate and verify GitHub Actions lockfile / verify only                                                   |
 | `make link-check`                                | lychee over the repository (`lychee.toml`)                                                                    |
 | `make hooks`                                     | All pre-commit hooks across tracked files                                                                     |
@@ -375,7 +376,6 @@ Never rely on CI reporter exit codes alone.
 | ------------- | ------------------------------- |
 | General       | `FORCE_COLOR`, `CLICOLOR_FORCE` |
 | uv / prek     | `UV_COLOR`, `PREK_COLOR`        |
-| zizmor        | zizmor-action `color` (default) |
 | pytest        | `--color=yes`                   |
 
 ## File naming
