@@ -84,9 +84,11 @@ aligned:
 - **prek hooks**: keep `rev` frozen to commit SHAs with `# frozen: <tag>`
   comments. Note any `ty`/`unref` skew between `backend/uv.lock` and `prek.toml`
   in the PR, and keep `prek-version: latest-known` in CI. zizmor is pinned
-  twice: move the zizmor hook `rev` in `prek.toml` and the zizmor-action
-  `version` in `.github/workflows/security.yml` together, since CI's online
-  audit must not run through hooks the pull request defines.
+  twice: move the zizmor hook `rev` in `prek.toml` and `ZIZMOR_VERSION` and
+  `ZIZMOR_SHA256` in `.github/workflows/security.yml` together, since CI's
+  online audit must not run through hooks the pull request defines. Likewise,
+  move the gh-actions-lock version and linux-amd64 checksum in
+  `scripts/actions-lock.sh` and `security.yml` together.
 
 - **GitHub Actions and `actions.lock`**: pin third-party actions to full commit
   SHAs resolved via `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha` with

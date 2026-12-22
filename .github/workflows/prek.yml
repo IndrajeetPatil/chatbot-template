@@ -40,6 +40,3 @@ jobs:
         with:
           prek-version: latest-known
           extra-args: --all-files --stage pre-commit
-        env:
-          # Read-only token for hooks that call gh, such as actions.lock checks.
-          GH_TOKEN: ${{ github.token }}

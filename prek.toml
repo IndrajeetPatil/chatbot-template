@@ -231,12 +231,13 @@ id = "shellcheck"
 [[repos]]
 repo = "local"
 
-# Installs the pinned `gh actions-lock` extension when it is missing.
+# Installs the pinned `gh actions-lock` extension when it is missing. The
+# offline check needs no GitHub token; security.yml verifies the pins online.
 [[repos.hooks]]
 id = "actions-lock-verify"
-name = "actions.lock matches workflow dependencies"
+name = "actions.lock covers workflow dependencies"
 language = "system"
-entry = "make actions-lock-verify"
+entry = "make actions-lock-verify-local"
 files = "^\\.github/workflows/"
 pass_filenames = false
 

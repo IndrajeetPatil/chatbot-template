@@ -60,17 +60,29 @@ jobs:
 
       # zizmor is pinned here as well as in prek.toml: the online audits need
       # the token, which must never reach the hooks or Make targets a pull
-      # request defines, so CI runs this pinned action from hash-verified
-      # wheels instead of `make workflow-audit`. Move both pins together.
-      # Results stay in the log rather than the code scanning tab.
+      # request defines. CI runs the checksum-verified release binary, which
+      # imports nothing from the checkout; an action that bootstraps zizmor with
+      # `python3 -m pip` in the workspace would let a PR shadow pip. Move both
+      # pins together.
+      - name: Install zizmor
+        env:
+          ZIZMOR_VERSION: "1.33.1"
+          ZIZMOR_SHA256: 3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43
+        run: |
+          install_dir="${RUNNER_TEMP}/zizmor"
+          archive="${RUNNER_TEMP}/zizmor.tar.gz"
+          curl --fail --location --silent --show-error \
+            "https://github.com/zizmorcore/zizmor/releases/download/v${ZIZMOR_VERSION}/zizmor-x86_64-unknown-linux-gnu.tar.gz" \
+            --output "$archive"
+          echo "${ZIZMOR_SHA256}  ${archive}" | sha256sum --check
+          mkdir -p "$install_dir"
+          tar --extract --gzip --file "$archive" --directory "$install_dir"
+          echo "$install_dir" >> "$GITHUB_PATH"
+
       - name: Run zizmor
-        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
-        with:
-          version: 1.33.1
-          inputs: .github/workflows/ .github/dependabot.yml
-          persona: pedantic
-          advanced-security: false
-          annotations: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: zizmor --pedantic --color=always .github/workflows/ .github/dependabot.yml
 
   frontend-audit:
     name: Dependency Audit (vp)
@@ -127,3 +139,36 @@ jobs:
 
       - name: Run Checkov
         run: make security-scan
+
+  actions-lock:
+    name: Lockfile Check (actions-lock)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs the extension here rather than through scripts/actions-lock.sh,
+      # so the token below reaches only this checksum-verified release binary.
+      # Keep the version and checksum in step with the script.
+      - name: Install gh-actions-lock
+        env:
+          ACTIONS_LOCK_VERSION: "v0.5.1"
+          ACTIONS_LOCK_SHA256: "94009f287cfcc046ff371824824c203a8a44c981ca2dac344052744897c29c3a"
+        run: |
+          install_dir="${RUNNER_TEMP}/gh-actions-lock"
+          mkdir -p "$install_dir"
+          curl --fail --location --silent --show-error \
+            "https://github.com/github/gh-actions-lock/releases/download/${ACTIONS_LOCK_VERSION}/linux-amd64" \
+            --output "${install_dir}/gh-actions-lock"
+          echo "${ACTIONS_LOCK_SHA256}  ${install_dir}/gh-actions-lock" | sha256sum --check
+          chmod +x "${install_dir}/gh-actions-lock"
+          cd "$install_dir"
+          gh extension install .
+
+      # The online check needs the read-only token to resolve every locked pin.
+      - name: Verify actions.lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh actions-lock --verify

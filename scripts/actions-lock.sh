@@ -2,7 +2,9 @@
 # Regenerates .github/workflows/actions.lock with GitHub's gh-actions-lock
 # extension, keeping the workflows' full-SHA refs, then verifies it.
 # Installs the checksum-verified extension binary when missing.
-# Pass --verify to check the lockfile without regenerating it.
+# Pass --verify to check the lockfile online without regenerating it (needs a
+# GitHub login), or --verify-local for the offline check that every action ref
+# has a lockfile entry (needs no token, so the prek hook can run it in CI).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -45,7 +47,15 @@ if [[ $version != "actions-lock version $expected_version" ]]; then
   install_extension
 fi
 
-if [[ ${1-} != --verify ]]; then
-  gh actions-lock --no-interactive --no-narrow
-fi
-gh actions-lock --verify
+case ${1-} in
+  --verify-local)
+    gh actions-lock --verify-local
+    ;;
+  --verify)
+    gh actions-lock --verify
+    ;;
+  *)
+    gh actions-lock --no-interactive --no-narrow
+    gh actions-lock --verify
+    ;;
+esac
