@@ -30,12 +30,33 @@
     "high-cyclomatic-complexity": "error",
     "high-cognitive-complexity": "error",
     "high-crap-score": "error",
-    "long-file": "error"
+    "long-file": "error",
+    "code-duplication": "error",
+    "deprecated-export-in-use": "error",
+    "unused-namespace-member": "error",
+    "unused-protected-class-member": "error",
+    "namespace-escape": "error",
+    "unprovided-inject": "error",
+    "unrendered-component": "error",
+    "prop-drilling": "error",
+    "thin-wrapper": "error",
+    "duplicate-prop-shape": "error",
+    "duplicate-export-alias": "error",
+    "invalid-suppression-marker": "error",
+    "invalid-threshold-override": "error",
+    "missing-suppression-reason": "error",
+    "unresolved-catalog-reference": "error",
+    "misconfigured-dependency-override": "error",
+    "misplaced-directive": "error"
   },
   "duplication": {
     "mode": "exact",
     "minTokens": 50,
-    "minLines": 4
+    "minLines": 4,
+    "tests": {
+      "ignore": false
+    },
+    "ignore": ["**/*.test.*", "**/*.spec.*"]
   },
   "health": {
     "maxCyclomatic": 5,

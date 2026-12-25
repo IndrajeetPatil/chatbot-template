@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "lint:css": "stylelint \"app/**/*.css\"",
-    "fallow": "fallow doctor && fallow --fail-on-findings && fallow health --min-score 90",
+    "fallow": "fallow doctor && fallow --fail-on-findings && fallow security --fail-on-findings && fallow health --min-score 90",
     "actions-lock": "../scripts/actions-lock.sh",
     "actions-lock:verify": "../scripts/actions-lock.sh --verify",
     "type-coverage": "type-coverage --strict --at-least 100"
