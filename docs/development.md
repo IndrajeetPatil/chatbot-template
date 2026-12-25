@@ -304,19 +304,18 @@ flowchart LR
 tests. Its [configuration](../frontend/.fallowrc.json) uses the installed
 package schema to match the lockfile.
 
-| Analysis                 | Policy                                                                                                                                                                                                                |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dead code / dependencies | All configured rules are errors, including unresolved imports, unused component props, unused exports/types/packages, and cycles                                                                                      |
-| Duplication              | Exact mode; minimum 50 tokens and 4 lines; built-in generated exclusions retained; `tests.ignore` disabled with explicit `**/*.test.*` and `**/*.spec.*` ignores                                                      |
-| Health and complexity    | Cyclomatic and cognitive complexity each ≤5, CRAP score <15.0, unit size ≤60 lines, file length ≤500 lines, and project health score ≥90                                                                              |
-| Execution                | `doctor` readiness check, combined analysis with `--fail-on-findings`, `security --fail-on-findings`, and health score gate with `--min-score 90`; fails on parse errors; standalone `make fallow`, also in QA suites |
-| CSS                      | Fallow ignores CSS; [CSS budgets](#css-linting-and-budgets-with-stylelint) and accessibility are separate gates                                                                                                       |
+| Analysis                 | Policy                                                                                                                                                                                                                                                                            |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dead code / dependencies | All configured rules are errors, including unresolved imports, unused component props, unused exports/types/packages, and cycles                                                                                                                                                  |
+| Duplication              | Exact mode; minimum 50 tokens and 4 lines; 0% threshold; built-in generated exclusions retained; `tests.ignore` disabled with explicit `**/*.test.*` and `**/*.spec.*` ignores                                                                                                    |
+| Health and complexity    | Cyclomatic and cognitive complexity each ≤5, CRAP score <15.0, unit size ≤60 lines, file length ≤500 lines, stale threshold overrides fail, inline overrides disabled, and project health score ≥90                                                                               |
+| Execution                | `doctor` readiness check, combined analysis with `--fail-on-findings`, `security --fail-on-findings`, and health score gate with `--fail-on-findings --fail-on-stale-threshold-override=stale --min-score 90`; fails on parse errors; standalone `make fallow`, also in QA suites |
+| CSS                      | Fallow scans CSS for package references; [CSS budgets](#css-linting-and-budgets-with-stylelint) and accessibility are separate gates                                                                                                                                              |
 
 - Discover the runtime entry (`src/main.tsx`), package scripts, and test/tool
   entry points through built-in plugins. Do not add QA scripts as runtime entries.
-- Limit dependency exceptions to `@emotion/react` and `@emotion/styled` (MUI peers).
-- Recheck exceptions after upgrades. Directly imported QA packages and deleted
-  mock paths need no exemptions.
+- Recheck exceptions after upgrades. Directly imported QA packages, MUI peers,
+  and deleted mock paths need no exemptions.
 - No blanket test exclusions or disabling unresolved-import checks.
 
 ## CSS linting and budgets with Stylelint
