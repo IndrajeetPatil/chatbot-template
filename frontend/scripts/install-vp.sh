@@ -6,24 +6,24 @@ set -euo pipefail
 # pnpm-workspace.yaml; checksums come from the release's vp-checksums.txt.
 # Like the official installer, the first run adds $VP_HOME/env to shell
 # profiles; set VP_SELF_SETUP_NO_MODIFY_PATH=1 to manage PATH yourself.
-VP_VERSION=1.11.1
+VP_VERSION=1.12.0
 
 case "$(uname -s)-$(uname -m)" in
     Linux-x86_64)
         target=x86_64-unknown-linux-gnu
-        sha256=d183089aa17a2a26b8c68cd17abbb02ebbd3ac47e9b6aa75dca69cec234ccf4c
+        sha256=ea1b6dd803acc9c4dc4cf61725f62935e926a60925d4f60ff1d77bdd058d4c4d
         ;;
     Linux-aarch64 | Linux-arm64)
         target=aarch64-unknown-linux-gnu
-        sha256=1fb01f2cbe2d30948a0037240d11e7db620548472cb66db7b30e73f9b62c996f
+        sha256=3c0cbc1ea8105ed47a0e06ce4d05113851a1775cf836286a0fb86f3c20947ff8
         ;;
     Darwin-arm64)
         target=aarch64-apple-darwin
-        sha256=7013891a1acb31fbba40dd84931d327d824a07178844896337f3851791a5714a
+        sha256=a15046c30d09482b484e4faba4fe5e91eabc285e2a62351dff55ab10dad999a9
         ;;
     Darwin-x86_64)
         target=x86_64-apple-darwin
-        sha256=7aa9ac55693793ab6c012279ad73731bb874b7f6334d01254c51d29d69c09f0a
+        sha256=563eb3599d5619d00cd2bc90ec76420857dbbad4efbec6fa7ca877aa89891008
         ;;
     *)
         echo "No pinned Vite+ checksum for $(uname -s)-$(uname -m)." >&2

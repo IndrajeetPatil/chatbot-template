@@ -136,7 +136,7 @@ args = [
 
 [[repos]]
 repo = "https://github.com/Apakottur/unref-pre-commit"
-rev = "dc56828454d986c21ce825888d158adcc1321fbe" # frozen: v0.7.4
+rev = "34a62ddff2fc399f89271d27476427411009df34" # frozen: v0.9.1
 
 [[repos.hooks]]
 id = "unref"
@@ -148,7 +148,7 @@ args = [
 
 [[repos]]
 repo = "https://github.com/rvben/rumdl-pre-commit"
-rev = "1f6f8de598174a974d62541e46694dfa52d6b563" # frozen: v0.4.3
+rev = "c3baf6bc5df5077455e9d9fc82f185a8c3b54fd7" # frozen: v0.4.4
 
 [[repos.hooks]]
 id = "rumdl-check"
@@ -162,7 +162,7 @@ stages = ["manual"]
 # item per line.
 [[repos]]
 repo = "https://github.com/tombi-toml/tombi-pre-commit"
-rev = "5cc0c4cc287dae6446dfa03319daaa93bce5568f" # frozen: v1.12.1
+rev = "523d54b27c5b6543947ca8eed9e22a73fa5115d4" # frozen: v1.12.6
 
 # `make toml-format` runs this one too, through its manual stage.
 [[repos.hooks]]
@@ -179,7 +179,7 @@ args = ["--error-on-warnings"]
 # ryl lints YAML and forbids flow sequences and mappings.
 [[repos]]
 repo = "https://github.com/owenlamont/ryl-pre-commit"
-rev = "60eaccd1b443ccc321b11acfb1ec44787d3ce72a" # frozen: v0.30.1
+rev = "546863b259a899bc5020f31ab1f3adbafbec7933" # frozen: v0.31.0
 
 [[repos.hooks]]
 id = "ryl-check"

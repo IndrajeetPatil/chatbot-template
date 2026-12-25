@@ -46,7 +46,7 @@ jobs:
         run: make backend-unit-test
 
       - name: Upload backend coverage to Codecov
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: backend/coverage.xml
@@ -72,7 +72,7 @@ jobs:
 
       # Vite+ provisions Node from .node-version and pnpm from packageManager.
       - name: Install Vite+
-        uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+        uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
         with:
           working-directory: ./frontend
           # Needs exact versions: Vite+ from the catalog, Node from .node-version.
@@ -89,7 +89,7 @@ jobs:
         run: make frontend-unit-test
 
       - name: Upload frontend coverage to Codecov
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: frontend/coverage/lcov.info

@@ -9,7 +9,7 @@ FASTAPI_RUNSERVER=uv run --env-file .env fastapi dev app/main.py --host 127.0.0.
 OPENAPI_SCHEMA=TESTING=true uv run python -c "from app.main import app; app.openapi()"
 LOCUST=uv run locust -H http://127.0.0.1:8000/
 MUTMUT=uv run mutmut
-UNREF=uv run unref
+UNREF=uv run unref check
 
 ##@ Backend
 
