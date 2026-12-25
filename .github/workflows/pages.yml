@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Vite+
-        uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+        uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
         with:
           working-directory: ./frontend
           cache-toolchain: true
@@ -42,7 +42,7 @@ jobs:
         run: vp build --base "/${REPOSITORY_NAME}/"
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: frontend/dist
 
