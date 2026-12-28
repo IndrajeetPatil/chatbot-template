@@ -11,12 +11,12 @@
     "type-coverage": "type-coverage --strict --at-least 100"
   },
   "dependencies": {
-    "@ai-sdk/react": "^4.0.216",
+    "@ai-sdk/react": "^4.0.217",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
-    "ai": "^7.1.20",
+    "ai": "^7.1.21",
     "katex": "^0.19.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -40,7 +40,7 @@
     "@vitejs/plugin-react": "^6.4.0",
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "fallow": "^4.0.1",
+    "fallow": "^4.1.0",
     "http-status-codes": "^2.3.0",
     "oxc-transform-react": "0.164.0",
     "playwright": "^1.66.1",
@@ -56,5 +56,5 @@
     "node": ">=26.12.0",
     "pnpm": ">=12.15.0"
   },
-  "packageManager": "pnpm@12.30.1+sha512.d097715d3b7b03933428fe0674dbcebd8feba73d08a05d9e0280138846b4aefecf56d8bf809fca0cd7e7362f28e16cb5fdd5fcd9effd5b44269da9895d4ac7a9"
+  "packageManager": "pnpm@12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0"
 }
