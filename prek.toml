@@ -136,7 +136,7 @@ args = [
 
 [[repos]]
 repo = "https://github.com/Apakottur/unref-pre-commit"
-rev = "34a62ddff2fc399f89271d27476427411009df34" # frozen: v0.9.1
+rev = "225856fac643a025e8f00d3136acb62bcc5990dd" # frozen: v0.9.2
 
 [[repos.hooks]]
 id = "unref"
@@ -162,7 +162,7 @@ stages = ["manual"]
 # item per line.
 [[repos]]
 repo = "https://github.com/tombi-toml/tombi-pre-commit"
-rev = "523d54b27c5b6543947ca8eed9e22a73fa5115d4" # frozen: v1.12.6
+rev = "cc6f34ac18f464624d08731ed1ef91438e7b27f9" # frozen: v1.12.9
 
 # `make toml-format` runs this one too, through its manual stage.
 [[repos.hooks]]

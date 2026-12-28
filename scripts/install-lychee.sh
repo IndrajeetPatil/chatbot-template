@@ -3,16 +3,16 @@ set -euo pipefail
 
 # Install the pinned lychee link checker into /usr/local/bin after verifying
 # its release checksum. On macOS, `brew install lychee` instead.
-LYCHEE_VERSION=0.24.2
+LYCHEE_VERSION=0.25.0
 
 case "$(uname -s)-$(uname -m)" in
     Linux-x86_64)
         target=x86_64-unknown-linux-gnu
-        sha256=1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
+        sha256=740b9737c542a8fb3f78e1c56542b72963b510c7183c2af15730d6f050d6481f
         ;;
     Linux-aarch64)
         target=aarch64-unknown-linux-gnu
-        sha256=91a7bd65685da41b90ccb9bc867a3d649a7818042dae04ff405e55a25bddee4c
+        sha256=1efac07014185d7e4b14e7f06348648694ecad6b52dcd0fe2478201773d70d8b
         ;;
     *)
         echo "No pinned lychee checksum for $(uname -s)-$(uname -m); refusing to install an unverified binary." >&2

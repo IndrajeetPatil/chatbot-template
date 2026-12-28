@@ -13,7 +13,7 @@ container, which installs the toolchain for you.
 | uv             | 0.13.17         | `backend/pyproject.toml`; Docker and installer pins must match            |
 | Vite+ (`vp`)   | 1.12.0          | `frontend/pnpm-workspace.yaml`; installer, Docker, and CI pins must match |
 | Node.js        | 26.15.1         | `frontend/.node-version`; Vite+ provisions it                             |
-| pnpm           | 12.30.1         | `frontend/package.json` (`packageManager`); Vite+ provisions it           |
+| pnpm           | 12.31.0         | `frontend/package.json` (`packageManager`); Vite+ provisions it           |
 | Make and Bash  | System tools    | Required by the development commands                                      |
 | C compiler     | System tool     | Builds Brotli for Locust; see below                                       |
 
