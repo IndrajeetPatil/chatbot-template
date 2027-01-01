@@ -47,7 +47,7 @@
     "stylelint": "^18.3.0",
     "stylelint-config-recommended": "^19.1.0",
     "type-coverage": "^2.31.3",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:"
