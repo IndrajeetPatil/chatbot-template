@@ -29,12 +29,19 @@ describe("chatConstants", () => {
 
   test("accepts trimmed messages up to the 32,000-character limit and rejects longer ones", () => {
     const exactLimit = "x".repeat(MAX_MESSAGE_CHARS);
+    const exactEmojiLimit = "😀".repeat(MAX_MESSAGE_CHARS);
 
     expect(ChatMessageTextSchema.safeParse(` ${exactLimit} `).data).toBe(
       exactLimit,
     );
+    expect(ChatMessageTextSchema.safeParse(exactEmojiLimit)).toMatchObject({
+      success: true,
+    });
     expect(
       ChatMessageTextSchema.safeParse("x".repeat(MAX_MESSAGE_CHARS + 1)),
+    ).toMatchObject({ success: false });
+    expect(
+      ChatMessageTextSchema.safeParse("😀".repeat(MAX_MESSAGE_CHARS + 1)),
     ).toMatchObject({ success: false });
     expect(ChatMessageTextSchema.safeParse("   ")).toMatchObject({
       success: false,

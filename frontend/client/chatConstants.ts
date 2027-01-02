@@ -9,17 +9,37 @@ const CHAT_API_URL = "/api/v1/chat";
 const MAX_MESSAGES = 50;
 const MAX_PARTS = 50;
 const MAX_MESSAGE_CHARS = 32_000;
+const MAX_UTF16_UNITS_PER_CODE_POINT = 2;
 
-// Same rule the server enforces: non-empty after trimming, within the size cap.
+function countCodePoints(text: string): number {
+  const iterator = text[Symbol.iterator]();
+  let count = 0;
+  while (iterator.next().done !== true) {
+    count += 1;
+  }
+  return count;
+}
+
+function isWithinCodePointLimit(text: string, maxCodePoints: number): boolean {
+  if (text.length <= maxCodePoints) {
+    return true;
+  }
+  if (text.length > maxCodePoints * MAX_UTF16_UNITS_PER_CODE_POINT) {
+    return false;
+  }
+  return countCodePoints(text) <= maxCodePoints;
+}
+
+// Same rule the server enforces: non-empty after trimming, within the size cap
+// measured in Unicode code points (matching Python `len()`).
 // Client-side validation is for UX; the server still validates for security.
 const ChatMessageTextSchema = z
   .string()
   .trim()
   .nonempty("Enter a message before sending.")
-  .max(
-    MAX_MESSAGE_CHARS,
-    `Message is too long (max ${MAX_MESSAGE_CHARS.toLocaleString("en-US")} characters).`,
-  );
+  .refine((text) => isWithinCodePointLimit(text, MAX_MESSAGE_CHARS), {
+    error: `Message is too long (max ${MAX_MESSAGE_CHARS.toLocaleString("en-US")} characters).`,
+  });
 const INITIAL_MESSAGES: UIMessage[] = [
   {
     id: INITIAL_MESSAGE_ID,
@@ -38,4 +58,6 @@ export {
   MAX_MESSAGES,
   MAX_MESSAGE_CHARS,
   MAX_PARTS,
+  countCodePoints,
+  isWithinCodePointLimit,
 };

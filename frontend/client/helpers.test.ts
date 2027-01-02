@@ -145,4 +145,42 @@ describe("backendMessageSchema and ChatRequestSchema", () => {
       }),
     ).toMatchObject({ success: false });
   });
+
+  test("counts Unicode code points rather than UTF-16 code units", () => {
+    const halfEmoji = "😀".repeat(MAX_MESSAGE_CHARS / 2);
+
+    expect(
+      BackendMessageSchema.safeParse({
+        role: "user",
+        parts: [
+          { type: "text", text: halfEmoji },
+          { type: "text", text: halfEmoji },
+        ],
+      }),
+    ).toMatchObject({ success: true });
+
+    expect(
+      BackendMessageSchema.safeParse({
+        role: "user",
+        parts: [
+          { type: "text", text: halfEmoji },
+          { type: "text", text: `${halfEmoji}😀` },
+        ],
+      }),
+    ).toMatchObject({ success: false });
+
+    expect(
+      BackendMessageSchema.safeParse({
+        role: "user",
+        parts: [{ type: "text", text: "😀".repeat(MAX_MESSAGE_CHARS) }],
+      }),
+    ).toMatchObject({ success: true });
+
+    expect(
+      BackendMessageSchema.safeParse({
+        role: "user",
+        parts: [{ type: "text", text: "😀".repeat(MAX_MESSAGE_CHARS + 1) }],
+      }),
+    ).toMatchObject({ success: false });
+  });
 });

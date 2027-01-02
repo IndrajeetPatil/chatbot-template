@@ -5,6 +5,8 @@ import {
   MAX_MESSAGES,
   MAX_MESSAGE_CHARS,
   MAX_PARTS,
+  countCodePoints,
+  isWithinCodePointLimit,
 } from "@/client/chatConstants";
 
 import {
@@ -33,7 +35,11 @@ const getReasoningEffortDisplay = (reasoningEffort: ReasoningEffort): string =>
 const TextPartSchema = z
   .strictObject({
     type: z.literal("text"),
-    text: z.string().max(MAX_MESSAGE_CHARS),
+    text: z
+      .string()
+      .refine((text) => isWithinCodePointLimit(text, MAX_MESSAGE_CHARS), {
+        error: `Message text must not exceed ${MAX_MESSAGE_CHARS} characters.`,
+      }),
   })
   .readonly();
 
@@ -43,9 +49,16 @@ const BackendMessageSchema = z
     parts: z.array(TextPartSchema).min(1).max(MAX_PARTS),
   })
   .refine(
-    (message) =>
-      message.parts.reduce((total, part) => total + part.text.length, 0) <=
-      MAX_MESSAGE_CHARS,
+    (message) => {
+      let total = 0;
+      for (const part of message.parts) {
+        total += countCodePoints(part.text);
+        if (total > MAX_MESSAGE_CHARS) {
+          return false;
+        }
+      }
+      return true;
+    },
     {
       error: `Joined message text must not exceed ${MAX_MESSAGE_CHARS} characters.`,
     },
