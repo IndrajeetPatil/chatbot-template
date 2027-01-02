@@ -4,8 +4,10 @@ import { z } from "zod";
 const INITIAL_MESSAGE_ID = "initial-message";
 const CHAT_API_URL = "/api/v1/chat";
 
-// Mirror the backend's per-message limit (`_MAX_MESSAGE_CHARS` in app/main.py)
-// so the client can give instant feedback before a server round-trip.
+// Mirror the backend's request limits (`_MAX_*` in app/main.py) so the client
+// can enforce the same boundaries and give instant feedback.
+const MAX_MESSAGES = 50;
+const MAX_PARTS = 50;
 const MAX_MESSAGE_CHARS = 32_000;
 
 // Same rule the server enforces: non-empty after trimming, within the size cap.
@@ -33,4 +35,7 @@ export {
   ChatMessageTextSchema,
   INITIAL_MESSAGE_ID,
   INITIAL_MESSAGES,
+  MAX_MESSAGES,
+  MAX_MESSAGE_CHARS,
+  MAX_PARTS,
 };

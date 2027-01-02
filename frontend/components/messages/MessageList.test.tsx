@@ -69,6 +69,46 @@ test("summarizes HTML error pages without rendering their markup", () => {
   expect(screen.queryByRole("heading")).not.toBeInTheDocument();
 });
 
+test.each([
+  [
+    JSON.stringify({ detail: "Rate limit exceeded. Please try again later." }),
+    "Rate limit exceeded. Please try again later.",
+  ],
+  [
+    JSON.stringify({
+      detail: [
+        {
+          type: "string_too_long",
+          loc: ["body", "messages", 0, "content"],
+          msg: "String should have at most 32000 characters",
+        },
+      ],
+    }),
+    "String should have at most 32000 characters",
+  ],
+  [
+    JSON.stringify({
+      detail: [{ msg: "First issue" }, { msg: "Second issue" }],
+    }),
+    "First issue; Second issue",
+  ],
+  ['{"unexpected": "shape"}', '{"unexpected": "shape"}'],
+  ["{not valid json", "{not valid json"],
+])(
+  "extracts human-readable details from JSON error payloads (case %#)",
+  (rawMessage, expectedDetail) => {
+    renderWithTheme(
+      <MessageList
+        messages={[]}
+        assistantIsLoading={false}
+        error={new Error(rawMessage)}
+      />,
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent(expectedDetail);
+  },
+);
+
 test("filters non-text parts and joins text parts in order", async () => {
   const warn = vi.spyOn(console, "warn").mockReturnValue(undefined);
   renderWithTheme(

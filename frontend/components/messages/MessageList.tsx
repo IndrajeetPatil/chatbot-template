@@ -11,11 +11,25 @@ import {
 import type { TextUIPart } from "ai";
 import { isTextUIPart } from "ai";
 import type { ReactElement } from "react";
+import { z } from "zod";
 
 import { INITIAL_MESSAGE_ID } from "@/client/chatConstants";
 import { useConversationScroll } from "@/client/useConversationScroll";
 import AssistantMessage from "@/components/messages/AssistantMessage";
 import UserMessage from "@/components/messages/UserMessage";
+
+const NonEmptyStringSchema = z.string().trim().min(1);
+
+const ValidationIssueSchema = z.object({
+  msg: NonEmptyStringSchema,
+});
+
+const BackendErrorPayloadSchema = z.object({
+  detail: z.union([
+    NonEmptyStringSchema,
+    z.array(ValidationIssueSchema).nonempty(),
+  ]),
+});
 
 function renderMessage(message: UIMessage) {
   const content = message.parts
@@ -48,10 +62,9 @@ function renderMessage(message: UIMessage) {
   );
 }
 
-function errorDetails(error: Error): string {
-  const message = error.message.trim();
+function parseHtmlErrorTitle(message: string): string | undefined {
   if (!/^\s*(?:<!doctype\s+html|<html\b)/iu.test(message)) {
-    return message;
+    return undefined;
   }
 
   const titleElement = new DOMParser()
@@ -62,6 +75,37 @@ function errorDetails(error: Error): string {
   return title === undefined || title.length === 0
     ? "The server returned an HTML error page."
     : title;
+}
+
+function tryParseJson(message: string): unknown {
+  try {
+    return JSON.parse(message);
+  } catch {
+    return undefined;
+  }
+}
+
+function parseJsonErrorDetail(message: string): string | undefined {
+  if (!message.startsWith("{")) {
+    return undefined;
+  }
+
+  const result = BackendErrorPayloadSchema.safeParse(tryParseJson(message));
+  if (!result.success) {
+    return undefined;
+  }
+
+  const { detail } = result.data;
+  return typeof detail === "string"
+    ? detail
+    : detail.map((issue) => issue.msg).join("; ");
+}
+
+function errorDetails(error: Error): string {
+  const message = error.message.trim();
+  return (
+    parseHtmlErrorTitle(message) ?? parseJsonErrorDetail(message) ?? message
+  );
 }
 
 interface MessageListProps {

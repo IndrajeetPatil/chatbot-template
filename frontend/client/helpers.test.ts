@@ -1,6 +1,9 @@
-import { expect, test } from "vite-plus/test";
+import { describe, expect, test } from "vite-plus/test";
 
+import { MAX_MESSAGES, MAX_MESSAGE_CHARS, MAX_PARTS } from "./chatConstants";
 import {
+  BackendMessageSchema,
+  ChatRequestSchema,
   getModelDisplay,
   getReasoningEffortDisplay,
   toBackendMessages,
@@ -48,4 +51,98 @@ test("labels every supported reasoning effort", () => {
   );
 
   expect(labels).toStrictEqual(["Low", "Medium", "High"]);
+});
+
+describe("backendMessageSchema and ChatRequestSchema", () => {
+  const validMessage = {
+    role: "user" as const,
+    parts: [{ type: "text" as const, text: "Hello" }],
+  };
+
+  test("returns a frozen request object for valid payloads", () => {
+    const parsed = ChatRequestSchema.parse({
+      messages: [validMessage],
+      model: AssistantModel.ASTRA,
+      reasoning_effort: ReasoningEffort.LOW,
+    });
+
+    expect(Object.isFrozen(parsed)).toBe(true);
+    expect(Object.isFrozen(parsed.messages[0])).toBe(true);
+    expect(Object.isFrozen(parsed.messages[0]?.parts[0])).toBe(true);
+  });
+
+  test("rejects unknown fields on request, message, and part objects", () => {
+    expect(
+      ChatRequestSchema.safeParse({
+        messages: [validMessage],
+        model: AssistantModel.ASTRA,
+        reasoning_effort: ReasoningEffort.LOW,
+        extra: true,
+      }),
+    ).toMatchObject({ success: false });
+
+    expect(
+      BackendMessageSchema.safeParse({
+        ...validMessage,
+        id: "msg-1",
+      }),
+    ).toMatchObject({ success: false });
+
+    expect(
+      BackendMessageSchema.safeParse({
+        role: "user",
+        parts: [{ type: "text", text: "Hi", state: "done" }],
+      }),
+    ).toMatchObject({ success: false });
+  });
+
+  test("enforces message, part, and joined character boundaries", () => {
+    const half = "x".repeat(MAX_MESSAGE_CHARS / 2);
+
+    expect(
+      BackendMessageSchema.safeParse({
+        role: "user",
+        parts: [
+          { type: "text", text: half },
+          { type: "text", text: half },
+        ],
+      }),
+    ).toMatchObject({ success: true });
+
+    expect(
+      BackendMessageSchema.safeParse({
+        role: "user",
+        parts: [
+          { type: "text", text: half },
+          { type: "text", text: `${half}x` },
+        ],
+      }),
+    ).toMatchObject({ success: false });
+
+    expect(
+      BackendMessageSchema.safeParse({
+        role: "user",
+        parts: Array.from({ length: MAX_PARTS + 1 }, () => ({
+          type: "text",
+          text: "x",
+        })),
+      }),
+    ).toMatchObject({ success: false });
+
+    expect(
+      ChatRequestSchema.safeParse({
+        messages: [],
+        model: AssistantModel.ASTRA,
+        reasoning_effort: ReasoningEffort.LOW,
+      }),
+    ).toMatchObject({ success: false });
+
+    expect(
+      ChatRequestSchema.safeParse({
+        messages: Array.from({ length: MAX_MESSAGES + 1 }, () => validMessage),
+        model: AssistantModel.ASTRA,
+        reasoning_effort: ReasoningEffort.LOW,
+      }),
+    ).toMatchObject({ success: false });
+  });
 });
