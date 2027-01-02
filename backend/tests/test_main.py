@@ -14,7 +14,6 @@ lazy from app.main import (
     RESPONSE_FORMAT_INSTRUCTIONS,
     ChatRequest,
     HealthResponse,
-    TextPart,
     UIMessage,
     app,
     limiter,
@@ -438,7 +437,6 @@ def test_post_chat_rejects_invalid_request(
 @pytest.mark.parametrize(
     ("instance", "field_name", "value"),
     [
-        pytest.param(TextPart(type="text", text="Hi"), "text", "mutated", id="part"),
         pytest.param(
             UIMessage(role=OpenAIMessageRole.USER, content="Hi"),
             "content",

@@ -1,6 +1,6 @@
 """FastAPI application: health check and the streaming chat endpoint."""
 
-lazy from typing import TYPE_CHECKING, Annotated, Literal
+lazy from typing import TYPE_CHECKING, Annotated, Literal, TypedDict
 
 lazy from fastapi import FastAPI, HTTPException, Request, status
 lazy from fastapi.exceptions import RequestValidationError
@@ -78,10 +78,8 @@ def request_validation_exception_handler(
     )
 
 
-class TextPart(BaseModel):
+class TextPart(TypedDict, closed=True):
     """A text part of an AI SDK UI message."""
-
-    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
     type: Literal["text"]
     text: Annotated[str, Field(max_length=_MAX_MESSAGE_CHARS)]
@@ -100,7 +98,7 @@ def _validate_ui_message(message: UIMessage) -> UIMessage:
     # into an oversized payload forwarded to Azure. Sum the part lengths
     # instead of len(message.text) so an abusive payload is rejected without
     # first materializing the fully-joined string.
-    if sum(len(part.text) for part in message.parts) > _MAX_MESSAGE_CHARS:
+    if sum(len(part["text"]) for part in message.parts) > _MAX_MESSAGE_CHARS:
         msg = f"Joined message text must not exceed {_MAX_MESSAGE_CHARS} characters."
         raise ValueError(msg)
     return message
@@ -109,7 +107,7 @@ def _validate_ui_message(message: UIMessage) -> UIMessage:
 def _ui_message_text(message: UIMessage) -> str:
     if message.content is not None:
         return message.content
-    return "".join(part.text for part in message.parts)
+    return "".join(part["text"] for part in message.parts)
 
 
 class UIMessage(BaseModel):
