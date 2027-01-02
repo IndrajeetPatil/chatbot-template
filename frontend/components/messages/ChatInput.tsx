@@ -3,16 +3,18 @@ import StopIcon from "@mui/icons-material/Stop";
 import { Box, IconButton, TextField, Tooltip } from "@mui/material";
 import { useRef, useState } from "react";
 import type { KeyboardEvent, ReactElement, Ref } from "react";
+import { z } from "zod";
 
 import { ChatMessageTextSchema } from "@/client/chatConstants";
 
 /**
  * The message to show for a failed validation.
- * @param issues - The validation issues; a failed parse always has one.
- * @returns The first issue's message.
+ * @param error - The Zod error produced by a failed parse.
+ * @returns The first form-level issue message.
  */
-function firstIssueMessage(issues: readonly { message: string }[]): string {
-  return issues[0]?.message ?? "Invalid message.";
+function firstIssueMessage(error: z.ZodError): string {
+  const { formErrors } = z.flattenError(error);
+  return formErrors[0] ?? "Invalid message.";
 }
 
 interface ChatInputProps {
@@ -151,7 +153,7 @@ function ChatInput({
     const result = ChatMessageTextSchema.safeParse(message);
 
     if (!result.success) {
-      setValidationError(firstIssueMessage(result.error.issues));
+      setValidationError(firstIssueMessage(result.error));
       inputRef.current?.focus();
       return;
     }

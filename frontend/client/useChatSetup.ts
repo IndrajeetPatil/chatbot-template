@@ -3,13 +3,16 @@ import type { UIMessage, UseChatHelpers } from "@ai-sdk/react";
 import { TextStreamChatTransport } from "ai";
 
 import { CHAT_API_URL, INITIAL_MESSAGES } from "@/client/chatConstants";
-import { toBackendMessages } from "@/client/helpers";
+import { ChatRequestSchema, toBackendMessages } from "@/client/helpers";
 import type { AssistantModel, ReasoningEffort } from "@/client/types/assistant";
 
 const CHAT_TRANSPORT = new TextStreamChatTransport({
   api: CHAT_API_URL,
   prepareSendMessagesRequest: ({ messages, body }) => ({
-    body: { ...body, messages: toBackendMessages(messages) },
+    body: ChatRequestSchema.parse({
+      ...body,
+      messages: toBackendMessages(messages),
+    }),
   }),
 });
 

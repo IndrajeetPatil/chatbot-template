@@ -1,7 +1,7 @@
 """Azure OpenAI client and the streaming chat completion it serves."""
 
 lazy from functools import cache
-lazy from typing import TYPE_CHECKING, cast
+lazy from typing import TYPE_CHECKING
 
 lazy import openai
 lazy from loguru import logger
@@ -19,17 +19,13 @@ if TYPE_CHECKING:
     lazy from app.config import Settings
     lazy from app.entities import AssistantModel, ReasoningEffort
 
-    type OpenAIChatMessages = Sequence[ChatCompletionMessageParam]
-
-type ChatMessage = dict[str, str]
-
 
 def _build_azure_openai_client() -> AzureOpenAI:
     settings: Settings = get_settings()
     return AzureOpenAI(
-        azure_endpoint=settings.azure_openai_endpoint,
+        azure_endpoint=str(settings.azure_openai_endpoint),
         api_version=settings.azure_openai_api_version,
-        api_key=settings.azure_openai_api_key,
+        api_key=settings.azure_openai_api_key.get_secret_value(),
         max_retries=5,
     )
 
@@ -43,7 +39,7 @@ def get_azure_openai_client() -> AzureOpenAI:
 def _create_openai_stream(
     client: AzureOpenAI,
     *,
-    messages: Sequence[ChatMessage],
+    messages: Sequence[ChatCompletionMessageParam],
     model: AssistantModel,
     reasoning_effort: ReasoningEffort,
 ) -> Stream[ChatCompletionChunk]:
@@ -52,7 +48,7 @@ def _create_openai_stream(
         return client.chat.completions.create(
             model=model.value,
             reasoning_effort=reasoning_effort.value,
-            messages=cast("OpenAIChatMessages", messages),
+            messages=messages,
             stream=True,
             stream_options={"include_usage": True},
         )
@@ -91,7 +87,7 @@ def _iter_stream_content(
 
 def stream_azure_openai_response(
     *,
-    messages: Sequence[ChatMessage],
+    messages: Sequence[ChatCompletionMessageParam],
     model: AssistantModel,
     reasoning_effort: ReasoningEffort,
 ) -> Generator[str]:

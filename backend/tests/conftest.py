@@ -1,4 +1,4 @@
-"""Shared fixtures: settings isolation, a mock Azure client, a clock and log capture."""
+"""Shared fixtures: settings isolation, mock Azure client, clock, and log capture."""
 
 lazy import json
 lazy from contextlib import ExitStack
@@ -18,9 +18,9 @@ if TYPE_CHECKING:
     lazy from loguru import Message
     lazy from openai import AzureOpenAI
 
-    lazy from app.stream_metrics import MetricValue
     lazy from tests.azure_double import Responder
 
+    type MetricValue = str | float | int | bool | None
     type AzureFactory = Callable[[Responder], list[Response]]
     type MetricsReader = Callable[[], dict[str, MetricValue]]
     type DiagnosticsReader = Callable[[], list[tuple[str, str]]]
