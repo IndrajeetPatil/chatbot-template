@@ -35,7 +35,7 @@ lazy from tests.azure_double import (
 if TYPE_CHECKING:
     lazy from collections.abc import Generator, Iterator
 
-    lazy from openai.types.chat import ChatCompletionChunk
+    lazy from openai.types.chat import ChatCompletionChunk, ChatCompletionMessageParam
 
     lazy from tests.conftest import (
         AzureFactory,
@@ -44,7 +44,7 @@ if TYPE_CHECKING:
         MetricsReader,
     )
 
-PROMPT: list[dict[str, str]] = [{"role": "user", "content": "Test prompt"}]
+PROMPT: list[ChatCompletionMessageParam] = [{"role": "user", "content": "Test prompt"}]
 _MID_STREAM_FAILURE: str = "mid-stream failure"
 _STREAM_DROP: str = "connection dropped mid-stream"
 

@@ -3,19 +3,26 @@
 lazy from typing import TYPE_CHECKING, Annotated, Literal
 
 lazy from fastapi import FastAPI, HTTPException, Request, status
+lazy from fastapi.exceptions import RequestValidationError
 lazy from fastapi.middleware.cors import CORSMiddleware
-lazy from fastapi.responses import StreamingResponse
-lazy from limits import parse
+lazy from fastapi.responses import JSONResponse, StreamingResponse
 lazy from limits.storage import MemoryStorage
 lazy from limits.strategies import FixedWindowRateLimiter
 lazy from loguru import logger
-lazy from pydantic import BaseModel, Field, model_validator
+lazy from openai.types.chat import (
+    ChatCompletionAssistantMessageParam,
+    ChatCompletionSystemMessageParam,
+    ChatCompletionUserMessageParam,
+)
+lazy from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-lazy from app.azure_client import ChatMessage, stream_azure_openai_response
+lazy from app.azure_client import stream_azure_openai_response
 lazy from app.config import get_settings
 lazy from app.entities import AssistantModel, OpenAIMessageRole, ReasoningEffort
 
 if TYPE_CHECKING:
+    lazy from openai.types.chat import ChatCompletionMessageParam
+
     lazy from app.config import Settings
 
 _MAX_MESSAGES = 50
@@ -42,14 +49,39 @@ app: FastAPI = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_allowed_origins,
+    allow_origins=[str(origin).rstrip("/") for origin in settings.cors_allowed_origins],
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
+def _redacted_validation_errors(
+    exc: RequestValidationError,
+) -> list[dict[str, object]]:
+    # Strip `input`, `ctx`, and `url` so rejected payloads (up to 32k chars)
+    # and internal Pydantic error details are not echoed back to callers.
+    return [
+        {"type": error["type"], "loc": list(error["loc"]), "msg": error["msg"]}
+        for error in exc.errors()
+    ]
+
+
+@app.exception_handler(RequestValidationError)
+def request_validation_exception_handler(
+    _request: Request,
+    exc: RequestValidationError,
+) -> JSONResponse:
+    """Return HTTP 422 without echoing raw input, context, or documentation URLs."""
+    return JSONResponse(
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+        content={"detail": _redacted_validation_errors(exc)},
+    )
+
+
 class TextPart(BaseModel):
     """A text part of an AI SDK UI message."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
     type: Literal["text"]
     text: Annotated[str, Field(max_length=_MAX_MESSAGE_CHARS)]
@@ -83,7 +115,9 @@ def _ui_message_text(message: UIMessage) -> str:
 class UIMessage(BaseModel):
     """A chat message from the frontend, as text content or text parts."""
 
-    role: OpenAIMessageRole
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    role: Annotated[OpenAIMessageRole, Field(strict=False)]
     content: str | None = Field(default=None, max_length=_MAX_MESSAGE_CHARS)
     parts: list[TextPart] = Field(default_factory=list, max_length=_MAX_PARTS)
 
@@ -101,9 +135,19 @@ class UIMessage(BaseModel):
 class ChatRequest(BaseModel):
     """A chat request: the conversation, model and reasoning effort."""
 
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
     messages: Annotated[list[UIMessage], Field(min_length=1, max_length=_MAX_MESSAGES)]
-    model: AssistantModel = AssistantModel.ASTRA
-    reasoning_effort: ReasoningEffort = ReasoningEffort.LOW
+    model: Annotated[AssistantModel, Field(strict=False)] = AssistantModel.ASTRA
+    reasoning_effort: Annotated[ReasoningEffort, Field(strict=False)] = (
+        ReasoningEffort.LOW
+    )
+
+
+class HealthResponse(BaseModel, frozen=True):
+    """Health check response."""
+
+    status: Literal["ok"] = "ok"
 
 
 def _enforce_rate_limit(request: Request) -> None:
@@ -112,22 +156,22 @@ def _enforce_rate_limit(request: Request) -> None:
     client_address: str = (
         request.client.host if request.client else _UNKNOWN_CLIENT_ADDRESS
     )
-    if not limiter.hit(parse(settings.chat_rate_limit), client_address):
+    if not limiter.hit(settings.chat_rate_limit, client_address):
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="Rate limit exceeded. Please try again later.",
         )
 
 
-@app.get("/health")
-def health() -> dict[str, str]:
+@app.get("/health", response_model=HealthResponse)
+def health() -> HealthResponse:
     """Report that the service is up."""
-    return {"status": "ok"}
+    return HealthResponse()
 
 
 def _stream_chat_response(request: Request, body: ChatRequest) -> StreamingResponse:
     _enforce_rate_limit(request)
-    messages: list[ChatMessage] = _to_openai_messages(body.messages)
+    messages: list[ChatCompletionMessageParam] = _to_openai_messages(body.messages)
     logger.debug(
         "Received chat stream request with {} messages, model={}, reasoning_effort={}",
         len(messages),
@@ -160,11 +204,31 @@ def chat(request: Request, body: ChatRequest) -> StreamingResponse:
     return _stream_chat_response(request, body)
 
 
-def _to_openai_messages(messages: list[UIMessage]) -> list[ChatMessage]:
-    openai_messages: list[ChatMessage] = [
-        {"role": message.role.value, "content": message.text}
-        for message in messages
-        if message.text.strip()
+def _to_openai_message(message: UIMessage) -> ChatCompletionMessageParam:
+    param: ChatCompletionMessageParam
+    if message.role is OpenAIMessageRole.SYSTEM:
+        param = ChatCompletionSystemMessageParam(
+            role="system",
+            content=message.text,
+        )
+    elif message.role is OpenAIMessageRole.USER:
+        param = ChatCompletionUserMessageParam(
+            role="user",
+            content=message.text,
+        )
+    else:
+        param = ChatCompletionAssistantMessageParam(
+            role="assistant",
+            content=message.text,
+        )
+    return param
+
+
+def _to_openai_messages(
+    messages: list[UIMessage],
+) -> list[ChatCompletionMessageParam]:
+    openai_messages: list[ChatCompletionMessageParam] = [
+        _to_openai_message(message) for message in messages if message.text.strip()
     ]
 
     if not openai_messages:
@@ -174,6 +238,9 @@ def _to_openai_messages(messages: list[UIMessage]) -> list[ChatMessage]:
         )
 
     return [
-        {"role": "system", "content": RESPONSE_FORMAT_INSTRUCTIONS},
+        ChatCompletionSystemMessageParam(
+            role="system",
+            content=RESPONSE_FORMAT_INSTRUCTIONS,
+        ),
         *openai_messages,
     ]

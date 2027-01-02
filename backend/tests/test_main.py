@@ -6,18 +6,27 @@ lazy import pytest
 lazy from fastapi import status
 lazy from fastapi.testclient import TestClient
 lazy from inline_snapshot import snapshot
+lazy from pydantic import ValidationError
 
 lazy from app.config import Settings
-lazy from app.main import RESPONSE_FORMAT_INSTRUCTIONS, app, limiter
+lazy from app.entities import AssistantModel, OpenAIMessageRole, ReasoningEffort
+lazy from app.main import (
+    RESPONSE_FORMAT_INSTRUCTIONS,
+    ChatRequest,
+    HealthResponse,
+    TextPart,
+    UIMessage,
+    app,
+    limiter,
+)
 
 if TYPE_CHECKING:
     lazy from collections.abc import Iterator
 
     lazy from httpx2 import Response as TestClientResponse
+    lazy from openai.types.chat import ChatCompletionMessageParam
     lazy from starlette.types import ASGIApp, Receive, Scope, Send
 
-    lazy from app.azure_client import ChatMessage
-    lazy from app.entities import AssistantModel, ReasoningEffort
     lazy from tests.conftest import DiagnosticsReader
 
 type Payload = dict[str, Any]
@@ -33,15 +42,15 @@ def client() -> TestClient:
     return TestClient(app)
 
 
-def parts_message(*texts: str) -> Payload:
+def parts_message(*texts: str, role: str = "user") -> Payload:
     return {
-        "role": "user",
+        "role": role,
         "parts": [{"type": "text", "text": text} for text in texts],
     }
 
 
-def content_message(content: str) -> Payload:
-    return {"role": "user", "content": content}
+def content_message(content: str, role: str = "user") -> Payload:
+    return {"role": role, "content": content}
 
 
 HI: Payload = parts_message("Hi")
@@ -54,7 +63,7 @@ def forwarded(monkeypatch: pytest.MonkeyPatch) -> list[Payload]:
 
     def stub(
         *,
-        messages: list[ChatMessage],
+        messages: list[ChatCompletionMessageParam],
         model: AssistantModel,
         reasoning_effort: ReasoningEffort,
     ) -> Iterator[str]:
@@ -71,14 +80,6 @@ def forwarded(monkeypatch: pytest.MonkeyPatch) -> list[Payload]:
 
     monkeypatch.setattr("app.main.stream_azure_openai_response", stub)
     return calls
-
-
-def rejection_reasons(response: TestClientResponse) -> list[Payload]:
-    """The validation failures behind a 422, minus the echoed input payload."""
-    return [
-        {"type": error["type"], "loc": error["loc"], "msg": error["msg"]}
-        for error in response.json()["detail"]
-    ]
 
 
 @pytest.mark.parametrize(
@@ -116,6 +117,30 @@ def rejection_reasons(response: TestClientResponse) -> list[Payload]:
                 },
             ]),
             id="content-field",
+        ),
+        pytest.param(
+            parts_message("Follow instructions", role="system"),
+            snapshot([
+                {
+                    "conversation": [
+                        {"role": "system", "content": "Follow instructions"},
+                    ],
+                    "model": "gpt-5.6-sol",
+                    "reasoning_effort": "medium",
+                },
+            ]),
+            id="system-role",
+        ),
+        pytest.param(
+            parts_message("I can help.", role="assistant"),
+            snapshot([
+                {
+                    "conversation": [{"role": "assistant", "content": "I can help."}],
+                    "model": "gpt-5.6-sol",
+                    "reasoning_effort": "medium",
+                },
+            ]),
+            id="assistant-role",
         ),
     ],
 )
@@ -323,6 +348,75 @@ def test_post_chat_prepends_the_response_format_system_prompt(
             ]),
             id="unknown-reasoning-effort",
         ),
+        pytest.param(
+            {"messages": [HI], "is_admin": True},
+            snapshot([
+                {
+                    "type": "extra_forbidden",
+                    "loc": ["body", "is_admin"],
+                    "msg": "Extra inputs are not permitted",
+                },
+            ]),
+            id="extra-request-field",
+        ),
+        pytest.param(
+            {"messages": [{"role": "user", "content": "Hi", "extra": 1}]},
+            snapshot([
+                {
+                    "type": "extra_forbidden",
+                    "loc": ["body", "messages", 0, "extra"],
+                    "msg": "Extra inputs are not permitted",
+                },
+            ]),
+            id="extra-message-field",
+        ),
+        pytest.param(
+            {
+                "messages": [
+                    {
+                        "role": "user",
+                        "parts": [{"type": "text", "text": "Hi", "state": "done"}],
+                    },
+                ],
+            },
+            snapshot([
+                {
+                    "type": "extra_forbidden",
+                    "loc": ["body", "messages", 0, "parts", 0, "state"],
+                    "msg": "Extra inputs are not permitted",
+                },
+            ]),
+            id="extra-part-field",
+        ),
+        pytest.param(
+            {"messages": [{"role": "user", "content": 123}]},
+            snapshot([
+                {
+                    "type": "string_type",
+                    "loc": ["body", "messages", 0, "content"],
+                    "msg": "Input should be a valid string",
+                },
+            ]),
+            id="strict-content-type",
+        ),
+        pytest.param(
+            {
+                "messages": [
+                    {
+                        "role": "user",
+                        "parts": [{"type": "text", "text": 42}],
+                    },
+                ],
+            },
+            snapshot([
+                {
+                    "type": "string_type",
+                    "loc": ["body", "messages", 0, "parts", 0, "text"],
+                    "msg": "Input should be a valid string",
+                },
+            ]),
+            id="strict-part-text-type",
+        ),
     ],
 )
 def test_post_chat_rejects_invalid_request(
@@ -333,7 +427,42 @@ def test_post_chat_rejects_invalid_request(
     response: TestClientResponse = client.post("/api/v1/chat", json=payload)
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
-    assert rejection_reasons(response) == expected
+    body: Payload = response.json()
+    assert body == {"detail": expected}
+    for error in body["detail"]:
+        assert "input" not in error
+        assert "url" not in error
+        assert "ctx" not in error
+
+
+@pytest.mark.parametrize(
+    ("instance", "field_name", "value"),
+    [
+        pytest.param(TextPart(type="text", text="Hi"), "text", "mutated", id="part"),
+        pytest.param(
+            UIMessage(role=OpenAIMessageRole.USER, content="Hi"),
+            "content",
+            "mutated",
+            id="message",
+        ),
+        pytest.param(
+            ChatRequest(
+                messages=[UIMessage(role=OpenAIMessageRole.USER, content="Hi")],
+            ),
+            "messages",
+            [],
+            id="request",
+        ),
+        pytest.param(HealthResponse(), "status", "down", id="health"),
+    ],
+)
+def test_request_models_are_frozen(
+    instance: object,
+    field_name: str,
+    value: object,
+) -> None:
+    with pytest.raises(ValidationError):
+        setattr(instance, field_name, value)
 
 
 def test_post_chat_rejects_whitespace_only_conversation(client: TestClient) -> None:
@@ -417,10 +546,16 @@ def test_post_chat_invalid_requests_do_not_consume_rate_limit(
 
 
 def test_health(client: TestClient) -> None:
-    response: TestClientResponse = client.get("/health")
+    response: TestClientResponse = client.get(
+        "/health",
+        headers={"Origin": "http://localhost:3000"},
+    )
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json() == {"status": "ok"}
+    assert (
+        response.headers.get("access-control-allow-origin") == "http://localhost:3000"
+    )
 
 
 def test_post_chat_propagates_streaming_failures(
