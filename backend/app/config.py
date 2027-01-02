@@ -92,7 +92,7 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_azure_settings(self) -> Settings:
-        """Require the Azure OpenAI endpoint, key and API version outside tests."""
+        """Require the Azure OpenAI endpoint, key, and API version outside tests."""
         return _validate_azure_settings(self)
 
 

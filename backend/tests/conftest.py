@@ -1,4 +1,4 @@
-"""Shared fixtures: settings isolation, a mock Azure client, a clock and log capture."""
+"""Shared fixtures: settings isolation, mock Azure client, clock, and log capture."""
 
 lazy import json
 lazy from contextlib import ExitStack

@@ -64,7 +64,7 @@ def _build_metrics_event(
 
 @dataclass
 class StreamMetrics:
-    """Running metrics for one stream: time to first token, output and usage."""
+    """Running metrics for one stream: time to first token, output, and usage."""
 
     model: AssistantModel
     reasoning_effort: ReasoningEffort
@@ -130,5 +130,5 @@ def measure_stream(
     model: AssistantModel,
     reasoning_effort: ReasoningEffort,
 ) -> _MeasuredStream:
-    """Time a stream and log its metrics once it completes, fails or is closed."""
+    """Time a stream and log its metrics once it completes, fails, or is closed."""
     return _MeasuredStream(model, reasoning_effort)

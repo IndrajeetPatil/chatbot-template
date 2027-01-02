@@ -133,7 +133,7 @@ class UIMessage(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    """A chat request: the conversation, model and reasoning effort."""
+    """A chat request: the conversation, model, and reasoning effort."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
