@@ -1,8 +1,9 @@
 name: Conventional Commits
 
-# Checks every commit on a pull request and its title (the squash subject)
-# against Conventional Commits using the prek.toml hook. `edited` re-checks a
-# corrected title.
+# Checks every commit on a pull request, its title (the squash subject), and its
+# body (the squash body) against Conventional Commits, commit trailers, and
+# agent attribution using the prek.toml hooks. `edited` re-checks a corrected
+# title or body.
 on:
   pull_request:
     branches:
@@ -47,22 +48,31 @@ jobs:
           # every other hook on each run without saving them.
           cache: false
 
-      - name: Check commit messages and title
+      - name: Check commit messages, PR title, and PR body
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           message="$RUNNER_TEMP/message"
+          body="$RUNNER_TEMP/pr-body.md"
           status=0
           for commit in $(git rev-list --reverse --end-of-options "${BASE_SHA}..${HEAD_SHA}"); do
             echo "Checking commit $commit"
             git show --no-patch --format=%B "$commit" > "$message"
             prek run conventional-pre-commit --stage commit-msg --commit-msg-filename "$message" || status=1
             prek run check-commit-trailers --stage commit-msg --commit-msg-filename "$message" || status=1
+            prek run deny-agent-attribution --stage commit-msg --commit-msg-filename "$message" || status=1
           done
 
           echo "Checking pull request title"
           printf '%s\n' "$PR_TITLE" > "$message"
           prek run conventional-pre-commit --stage commit-msg --commit-msg-filename "$message" || status=1
+          prek run deny-agent-attribution --stage manual --files "$message" || status=1
+
+          echo "Checking pull request body"
+          printf '%s\n' "$PR_BODY" > "$body"
+          prek run check-commit-trailers --stage commit-msg --commit-msg-filename "$body" || status=1
+          prek run deny-agent-attribution --stage manual --files "$body" || status=1
           exit "$status"
